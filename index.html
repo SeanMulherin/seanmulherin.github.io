@@ -6,7 +6,9 @@
 		<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <title>Sean Mulherin Portfolio</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assets/css/career-timeline.css">
     <script defer src="assets/js/homepage-pageview.js"></script>
+    <script defer src="assets/js/career-timeline.js"></script>
     <link rel="preload" as="image"
           href="homepage-bookshelf-wide-1600.webp"
           imagesrcset="homepage-bookshelf-wide-1600.webp 1600w, homepage-bookshelf-wide-2400.webp 2400w"
@@ -76,7 +78,7 @@
                 As a teacher, I’m passionate about mentoring students and helping them develop both conceptual understanding and practical problem‐solving skills. Whether I’m guiding students through proof techniques or demonstrating real‑world quantitative applications, my goal is to foster curiosity, persistence, and confidence in those I supervise.
                 <br><br>
                 As a data scientist, I'm eager to analyze data to expose patterns and unearth trends that are novel, rigorous, and helpful.
-                Working as the Lead AI Architect at <a href="https://www.bluebladesolutions.com/">Blueblade</a>, I spearhead the development of scalable AI infrastructure that bridges statistical rigor with real-world operational needs.
+                Working as the Principal AI Architect at <a href="https://www.bluebladesolutions.com/">Blueblade</a>, I spearhead the development of scalable AI infrastructure that bridges statistical rigor with real-world operational needs.
                 <br><br>
                 As a researcher, my primary interest lies in time‑series analysis and point processes. I’m currently developing statistical frameworks that can be applied to infectious disease dynamics, with the aim of informing policy and improving real‑world decision‑making. 
                 <br><br>
@@ -85,6 +87,24 @@
             </p>
         </section>
 
+        <section id="sean-career-gantt" aria-label="Career timeline from 2015 to the present">
+          <div class="career-rows"></div>
+          <div class="career-axis" aria-hidden="true">
+            <div class="career-ticks tabular-nums text-small"></div>
+          </div>
+          <div class="career-legend text-small" aria-hidden="true"></div>
+          <div class="career-detail-slot" hidden>
+            <div class="card career-detail" id="sean-gantt-detail">
+              <div class="career-detail-heading">
+                <h3></h3>
+                <p class="tabular-nums text-small text-muted"></p>
+              </div>
+              <p class="career-citation text-small" hidden></p>
+              <p class="career-description"></p>
+            </div>
+          </div>
+          <p class="sr-only" aria-live="polite"></p>
+        </section>
     </main>
 
 <footer id="footer">

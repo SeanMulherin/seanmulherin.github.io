@@ -1,0 +1,314 @@
+#about:has(+ #sean-career-gantt) {
+  margin-block-end: 28px;
+}
+
+#sean-career-gantt {
+  color-scheme: only light;
+  --font-size-base: 1rem;
+  --background: #fff;
+  --foreground: #1a1c1f;
+  --card: color-mix(in srgb, var(--foreground) 5%, var(--background));
+  --card-foreground: var(--foreground);
+  --muted-foreground: color-mix(in srgb, var(--foreground) 56%, var(--background));
+  --border: color-mix(in srgb, var(--foreground) 10%, var(--background));
+  --input: color-mix(in srgb, var(--foreground) 18%, var(--background));
+  --career-label-width: clamp(9.25rem, 26%, 12rem);
+  --career-gap: 8px;
+  --career-grid: color-mix(in srgb, var(--border) 85%, var(--background));
+  --career-axis-line: color-mix(in srgb, var(--foreground) 53%, var(--background));
+  --career-secondary: color-mix(in srgb, var(--muted-foreground) 75%, var(--foreground));
+  --career-education: #2b4a68;
+  --career-teaching: #487569;
+  --career-industry: #646977;
+  --career-milestone: #96612c;
+  --career-marker-target: 30px;
+  container: career-gantt / inline-size;
+  background-color: var(--background);
+  color: var(--foreground);
+  padding-inline: clamp(10px, 3vw, 20px);
+  margin-block-end: 44px;
+}
+#sean-career-gantt :is(.career-axis, .career-row) {
+  display: grid;
+  grid-template-columns: var(--career-label-width) minmax(0, 1fr);
+  column-gap: var(--career-gap);
+  align-items: center;
+}
+#sean-career-gantt .career-axis {
+  color: var(--career-secondary);
+}
+#sean-career-gantt .career-ticks {
+  grid-column: 2;
+  position: relative;
+  min-block-size: calc(1.65em + 6px);
+  border-block-start: 1px solid var(--career-axis-line);
+}
+#sean-career-gantt .career-tick {
+  position: absolute;
+  inset-inline-start: var(--position);
+  inset-block-start: 0;
+  inline-size: 0;
+}
+#sean-career-gantt .career-tick::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 1px;
+  block-size: 5px;
+  background-color: var(--career-axis-line);
+}
+#sean-career-gantt .career-tick-label {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-start: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+#sean-career-gantt .career-tick:first-child .career-tick-label { translate: none; }
+#sean-career-gantt .career-tick:last-child .career-tick-label {
+  translate: -100% 0;
+  color: var(--foreground);
+  font-weight: 500;
+}
+#sean-career-gantt .career-tick:last-child::before { translate: -100% 0; }
+#sean-career-gantt .career-row {
+  position: relative;
+  min-block-size: 44px;
+}
+#sean-career-gantt .career-row:not(:last-child) {
+  border-block-end: 1px solid var(--career-grid);
+}
+#sean-career-gantt .career-row[data-has-milestones] {
+  min-block-size: calc(2 * var(--career-marker-target) + 4px);
+}
+#sean-career-gantt .career-label {
+  display: grid;
+  pointer-events: none;
+}
+#sean-career-gantt :is(.career-label-name, .career-milestone-label) { font-weight: 500; }
+#sean-career-gantt .career-compact-label { display: none; }
+#sean-career-gantt .text-muted { color: var(--career-secondary); }
+#sean-career-gantt .career-track {
+  position: relative;
+  align-self: stretch;
+}
+#sean-career-gantt .career-gridline {
+  position: absolute;
+  pointer-events: none;
+  inset-block: 0;
+  inset-inline-start: var(--position);
+  inline-size: 1px;
+  background: var(--career-grid);
+}
+#sean-career-gantt .career-gridline[data-edge] {
+  translate: -100% 0;
+  background: var(--input);
+}
+#sean-career-gantt .career-span {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--start);
+  inline-size: var(--duration);
+  block-size: 10px;
+  translate: 0 -50%;
+  border-radius: 99px;
+  background: var(--series);
+}
+#sean-career-gantt .career-row[data-current] .career-span {
+  background: color-mix(in srgb, var(--series) 75%, var(--foreground));
+}
+#sean-career-gantt .career-hit-area {
+  position: absolute;
+  grid-column: 1 / 2;
+  inset: 0;
+  display: grid;
+  align-items: center;
+}
+#sean-career-gantt .career-milestone {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(50% - var(--career-marker-target) - 1px);
+  block-size: var(--career-marker-target);
+  pointer-events: none;
+}
+#sean-career-gantt .career-milestone[data-below] {
+  inset-block-start: calc(50% + 1px);
+}
+#sean-career-gantt .career-milestone::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: var(--position);
+  inset-block-start: 50%;
+  inset-block-end: -1px;
+  inline-size: 1px;
+  background: var(--career-secondary);
+}
+#sean-career-gantt .career-milestone[data-below]::before {
+  inset-block-start: -1px;
+  inset-block-end: 50%;
+}
+#sean-career-gantt .career-diamond,
+#sean-career-gantt .career-milestone-label {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--position);
+  pointer-events: auto;
+}
+#sean-career-gantt .career-diamond,
+#sean-career-gantt .career-legend-diamond {
+  inline-size: 9px;
+  block-size: 9px;
+  rotate: 45deg;
+  background: var(--career-milestone);
+}
+#sean-career-gantt .career-diamond { translate: -50% -50%; }
+#sean-career-gantt .career-milestone-label {
+  translate: calc(-100% - 8px) -50%;
+  white-space: nowrap;
+}
+#sean-career-gantt .career-milestone[data-label-after] .career-milestone-label {
+  inline-size: max-content;
+  max-inline-size: calc(100% - var(--position) - 8px);
+  translate: 8px -50%;
+  white-space: normal;
+}
+#sean-career-gantt .career-milestone-hit {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: clamp(
+    0px,
+    calc(var(--position) - var(--career-marker-target) / 2),
+    calc(100% - var(--career-marker-target))
+  );
+  inline-size: var(--career-marker-target);
+  display: grid;
+  align-items: center;
+  pointer-events: auto;
+}
+#sean-career-gantt .career-milestone[data-current] .career-diamond {
+  background: color-mix(in srgb, var(--career-milestone) 65%, var(--foreground));
+  scale: 1.18;
+}
+#sean-career-gantt .career-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25em 1.15em;
+  padding-block-start: .65em;
+  color: var(--career-secondary);
+}
+#sean-career-gantt .career-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+}
+#sean-career-gantt .career-legend-bar {
+  inline-size: 1.3em;
+  block-size: .43em;
+  border-radius: 99px;
+  background: var(--series);
+}
+#sean-career-gantt .career-legend-diamond { margin-inline: .2em; }
+#sean-career-gantt .career-detail-slot {
+  margin-block-start: var(--font-size-base);
+}
+#sean-career-gantt .career-detail {
+  display: grid;
+  gap: calc(var(--font-size-base) * .43);
+}
+#sean-career-gantt .career-detail-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .1em 1em;
+}
+#sean-career-gantt .career-detail h3 { font-weight: 500; }
+#sean-career-gantt .career-citation { color: var(--card-foreground); }
+@container career-gantt (max-width: 620px) {
+  #sean-career-gantt .career-tick[data-extra] { display: none; }
+}
+@container career-gantt (max-width: 560px) {
+  #sean-career-gantt :is(.career-axis, .career-row) {
+    grid-template-columns: minmax(5.5rem, 26%) minmax(0, 1fr);
+  }
+  #sean-career-gantt .career-label-name { overflow-wrap: anywhere; }
+}
+@container career-gantt (max-width: 440px) {
+  #sean-career-gantt .career-compact-label { display: block; }
+  #sean-career-gantt .career-wide-label { display: none; }
+}
+@media (pointer: coarse) {
+  #sean-career-gantt { --career-marker-target: 44px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #sean-career-gantt .career-diamond { transition: scale 120ms ease; }
+}
+
+#sean-career-gantt .text-small {
+  font-size: .875rem;
+  line-height: 1.35;
+}
+
+#sean-career-gantt .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+#sean-career-gantt .career-detail {
+  padding: .75rem;
+  border-radius: .85rem;
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+#sean-career-gantt .career-detail :is(h3, p) {
+  margin: 0;
+}
+
+#sean-career-gantt .career-detail h3 {
+  font-size: 1.125rem;
+}
+
+#sean-career-gantt .sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#sean-career-gantt :is(.career-row, .career-milestone, .career-control) {
+  cursor: pointer;
+}
+
+#sean-career-gantt .career-control {
+  appearance: none;
+  inline-size: 100%;
+  min-block-size: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: .4rem;
+  background: transparent;
+}
+
+#sean-career-gantt .career-milestone-hit .career-control {
+  min-block-size: 24px;
+}
+
+#sean-career-gantt .career-control:hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+
+#sean-career-gantt .career-control:focus-visible {
+  outline: 2px solid var(--career-education);
+  outline-offset: -2px;
+}
+
+@media (pointer: coarse) {
+  #sean-career-gantt :is(.career-hit-area, .career-milestone-hit) .career-control {
+    min-block-size: 44px;
+  }
+}
