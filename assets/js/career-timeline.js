@@ -29,8 +29,7 @@
           title: "B.S. in Mathematics",
           organization: "NC State University",
           compact: ["B.S. Math", "NC State"],
-          start: "2015-09", end: "2019-05",
-          description: "I studied mathematics, competed in collegiate cross country and track, and worked as a research assistant in NC State’s College of Design."
+          start: "2015-09", end: "2019-05"
         },
         {
           id: "unc",
@@ -71,7 +70,7 @@
           organization: "Secondary schools",
           compact: ["Math & Physics", "High school"],
           start: "2019-08", end: "2025-08",
-          description: "I taught high school mathematics and physics, advised students, and developed curricula across several schools."
+          description: "I taught high school mathematics and physics, advised students, and developed curricula across several schools. My courses included AP Calculus AB & BC, IB Interpretation & Application, Algebra I & II, Geometry, AP Pre-Calculus, Statistics, and Physics."
         },
         {
           id: "ucla-research-teaching",
@@ -95,7 +94,7 @@
           organization: "Blueblade",
           compact: ["Principal AI Architect", "Blueblade"],
           start: "2025-06",
-          description: "I lead a team building AI systems that turn government regulations into structured, validated compliance data."
+          description: "I build AI systems that turn government regulations into structured, validated compliance data."
         }
       ]
     }
@@ -201,7 +200,8 @@
       detailDate.textContent = current.dates;
       detailCitation.textContent = current.entry.citation || "";
       detailCitation.hidden = !current.entry.citation;
-      detailText.textContent = current.entry.description;
+      detailText.textContent = current.entry.description || "";
+      detailText.hidden = !current.entry.description;
     }
     if (action === "focus" || action === "activate") {
       const message = [current.entry.title, current.dates, current.entry.citation, current.entry.description]
