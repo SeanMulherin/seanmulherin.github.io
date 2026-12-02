@@ -242,8 +242,6 @@
         if (event.pointerType === "mouse") select(entry.id, "hover");
       });
       button.addEventListener("focus", () => select(entry.id, "focus"));
-    } else {
-      button.title = dates;
     }
     row.addEventListener("click", event => {
       if (milestone) event.stopPropagation();

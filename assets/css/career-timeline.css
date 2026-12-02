@@ -298,7 +298,7 @@
   min-block-size: 24px;
 }
 
-#sean-career-gantt .career-control:hover {
+#sean-career-gantt .career-milestone-hit .career-control:hover {
   background: color-mix(in srgb, var(--foreground) 6%, transparent);
 }
 
