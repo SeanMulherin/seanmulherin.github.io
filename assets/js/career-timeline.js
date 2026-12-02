@@ -237,10 +237,11 @@
     button.setAttribute("aria-expanded", "false");
     button.setAttribute("aria-controls", detail.id);
     button.setAttribute("aria-label", `${name}, ${dates}`);
+    const hoverTarget = milestone ? row : hitArea;
+    hoverTarget.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse") select(entry.id, "hover");
+    });
     if (milestone) {
-      row.addEventListener("pointerenter", event => {
-        if (event.pointerType === "mouse") select(entry.id, "hover");
-      });
       button.addEventListener("focus", () => select(entry.id, "focus"));
     }
     row.addEventListener("click", event => {
