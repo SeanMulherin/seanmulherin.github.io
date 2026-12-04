@@ -74,8 +74,8 @@
         },
         {
           id: "ucla-research-teaching",
-          title: "Researcher & Teaching Fellow",
-          shortTitle: "Research & Teaching Fellow",
+          title: "Researcher & Teaching Assistant",
+          shortTitle: "Research & Teaching Assistant",
           organization: "UCLA Statistics & Data Science",
           shortOrganization: "UCLA Statistics",
           compact: ["Research & Teaching", "UCLA"],
