@@ -3,33 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-<title>Sean Mulherin Portfolio</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <title>Sean Mulherin Portfolio</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="assets/css/career-timeline.css?v=2">
+    <link rel="stylesheet" href="assets/css/homepage.css">
     <script defer src="assets/js/homepage-pageview.js"></script>
     <script defer src="assets/js/career-timeline.js?v=5"></script>
-    <link rel="preload" as="image"
-          href="homepage-bookshelf-wide-1600.webp"
-          imagesrcset="homepage-bookshelf-wide-1600.webp 1600w, homepage-bookshelf-wide-2400.webp 2400w"
-          imagesizes="100vw"
-          media="(min-width: 901px)"
-          type="image/webp"
-          fetchpriority="high">
-    <link rel="preload" as="image"
-          href="homepage-bookshelf-mobile-800.webp"
-          imagesrcset="homepage-bookshelf-mobile-800.webp 800w, homepage-bookshelf-mobile-1200.webp 1200w"
-          imagesizes="100vw"
-          media="(max-width: 900px)"
-          type="image/webp"
-          fetchpriority="high">
-
 </head>
-<body>
+<body class="homepage">
     <header class="site-header">
         <div class="nav-container">
             <div class="site-logo">
-                <a href="index.html">SM</a>
+                <a href="index.html" aria-current="page">Sean Mulherin</a>
             </div>
             <nav class="main-nav" aria-label="Main navigation">
                 <ul class="nav-list">
@@ -42,103 +28,63 @@
         </div>
     </header>
 
-          <section id="hero">
-            <div class="hero-inner" aria-hidden="true">
-              <picture class="hero-media">
-                <source
-                  media="(min-width: 901px)"
-                  type="image/webp"
-                  srcset="homepage-bookshelf-wide-1600.webp 1600w, homepage-bookshelf-wide-2400.webp 2400w"
-                  sizes="100vw">
-                <img
-                  src="homepage-bookshelf-mobile-800.webp"
-                  srcset="homepage-bookshelf-mobile-800.webp 800w, homepage-bookshelf-mobile-1200.webp 1200w"
-                  sizes="100vw"
-                  width="800"
-                  height="1204"
-                  alt=""
-                  decoding="async"
-                  fetchpriority="high">
-              </picture>
+    <main class="homepage-main">
+        <div class="homepage-intro">
+            <div class="homepage-profile">
+                <img class="homepage-portrait" src="images/sean-mulherin-headshot.webp"
+                     alt="Portrait of Sean Mulherin" width="480" height="600" decoding="async">
+                <div class="homepage-identity">
+                    <h1>Sean Mulherin</h1>
+                    <p>Educator • Statistician • Researcher</p>
+                </div>
+                <div class="homepage-contact">
+                    <p>Los Angeles, CA</p>
+                    <ul>
+                        <li><a href="mailto:smulherin519@gmail.com">Email</a></li>
+                        <li><a href="https://www.linkedin.com/in/sean-mulherin-93640913a/">LinkedIn</a></li>
+                        <li><a href="https://github.com/SeanMulherin">GitHub</a></li>
+                    </ul>
+                </div>
             </div>
-            <div class="overlay-text">
-              <h1>Sean Mulherin</h1>
-              <p>Educator • Statistician • Researcher</p>
-            </div>
-          </section>
 
-
-    <main>
-        <section id="about">
-            <h2>About</h2>
-            <p>
-                I'm a professional teacher, data scientist, and researcher.
-                Currently, I'm pursuing a PhD in Statistics at UCLA, building on a foundation that includes a Bachelor’s in Pure Mathematics and a Master’s in Applied Statistics. Before my doctoral studies, I spent five years in the classroom teaching high school math and physics—an experience that taught me how to translate complex quantitative ideas into clear, actionable results. 
-                <br><br>
-                As a teacher, I’m passionate about mentoring students and helping them develop both conceptual understanding and practical problem‐solving skills. Whether I’m guiding students through proof techniques or demonstrating real‑world quantitative applications, my goal is to foster curiosity, persistence, and confidence in those I supervise.
-                <br><br>
-                As a data scientist, I'm eager to analyze data to expose patterns and unearth trends that are novel, rigorous, and helpful.
-                Working as the Principal AI Architect at <a href="https://www.bluebladesolutions.com/">Blueblade</a>, I spearhead the development of scalable AI infrastructure that bridges statistical rigor with real-world operational needs.
-                <br><br>
-                As a researcher, my primary interest lies in time‑series analysis and point processes. I’m currently developing statistical frameworks that can be applied to infectious disease dynamics, with the aim of informing policy and improving real‑world decision‑making. 
-                <br><br><br><br>
-            </p>
-        </section>
+            <section id="about" aria-labelledby="about-heading">
+                <h2 id="about-heading">About</h2>
+                <p>
+                    I'm a professional teacher, data scientist, and researcher.
+                    Currently, I'm pursuing a PhD in Statistics at UCLA, building on a foundation that includes a Bachelor’s in Pure Mathematics and a Master’s in Applied Statistics. Before my doctoral studies, I spent five years in the classroom teaching high school math and physics—an experience that taught me how to translate complex quantitative ideas into clear, actionable results.
+                </p>
+                <p>
+                    As a teacher, I’m passionate about mentoring students and helping them develop both conceptual understanding and practical problem‐solving skills. Whether I’m guiding students through proof techniques or demonstrating real‑world quantitative applications, my goal is to foster curiosity, persistence, and confidence in those I supervise.
+                </p>
+                <p>
+                    As a data scientist, I'm eager to analyze data to expose patterns and unearth trends that are novel, rigorous, and helpful.
+                    Working as the Principal AI Architect at <a href="https://www.bluebladesolutions.com/">Blueblade</a>, I spearhead the development of scalable AI infrastructure that bridges statistical rigor with real-world operational needs.
+                </p>
+                <p>
+                    As a researcher, my primary interest lies in time‑series analysis and point processes. I’m currently developing statistical frameworks that can be applied to infectious disease dynamics, with the aim of informing policy and improving real‑world decision‑making.
+                </p>
+            </section>
+        </div>
 
         <section id="sean-career-gantt" aria-label="Career timeline from 2015 to the present">
-          <div class="career-rows"></div>
-          <div class="career-axis" aria-hidden="true">
-            <div class="career-ticks tabular-nums text-small"></div>
-          </div>
-          <div class="career-legend text-small" aria-hidden="true"></div>
-          <div class="career-detail-slot" hidden>
-            <div class="card career-detail" id="sean-gantt-detail">
-              <div class="career-detail-heading">
-                <h3></h3>
-                <p class="tabular-nums text-small text-muted"></p>
-              </div>
-              <p class="career-citation text-small" hidden></p>
-              <p class="career-description"></p>
+            <h2>Career timeline</h2>
+            <div class="career-rows"></div>
+            <div class="career-axis" aria-hidden="true">
+                <div class="career-ticks tabular-nums text-small"></div>
             </div>
-          </div>
-          <p class="sr-only" aria-live="polite"></p>
+            <div class="career-legend text-small" aria-hidden="true"></div>
+            <div class="career-detail-slot" hidden>
+                <div class="card career-detail" id="sean-gantt-detail">
+                    <div class="career-detail-heading">
+                        <h3></h3>
+                        <p class="tabular-nums text-small text-muted"></p>
+                    </div>
+                    <p class="career-citation text-small" hidden></p>
+                    <p class="career-description"></p>
+                </div>
+            </div>
+            <p class="sr-only" aria-live="polite"></p>
         </section>
     </main>
-
-<footer id="footer">
-  <!-- Left column: Contact info -->
-  <div class="footer-col" id="contact-col">
-    <h2>Contact</h2>
-    <p>
-      <strong>Email:</strong> smulherin519@gmail.com<br />
-      <strong>Location:</strong> Los Angeles, CA
-    </p>
-
-
-
-
-  </div>
-
-  <!-- Right column: Follow links -->
-  <div class="footer-col" id="follow-col">
-    <h2>Follow</h2>
-    <div class="icon">
-      <a href="https://www.linkedin.com/in/sean-mulherin-93640913a/" target="_blank">
-        <img src="linkedin.png" height="40" width="40"  alt="" />
-      </a>
-
-      <a href="https://github.com/SeanMulherin" target="_blank">
-        <img src="github.png" height="40" width="40"  alt="" />
-      </a>
-
-    </div>
-  </div>
-
-  <!-- Bottom line, full-width -->
-  <div class="footer-bottom">
-    <p>© 2026 Sean Mulherin. All rights reserved.</p>
-  </div>
-
-  
-</footer></body>
+</body>
 </html>

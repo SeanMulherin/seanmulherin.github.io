@@ -1,0 +1,182 @@
+.homepage {
+    --homepage-width: 62rem;
+    --homepage-gutter: clamp(1rem, 4vw, 2rem);
+    --homepage-ink: #1e2936;
+    --homepage-muted: #515d6b;
+    --homepage-rule: #dbe2e8;
+    --homepage-link: #2a5578;
+    padding-top: 0;
+    color: var(--homepage-ink);
+}
+
+.homepage .site-header {
+    position: static;
+    height: auto;
+    padding: 0;
+    border-bottom: 1px solid var(--homepage-rule);
+    box-shadow: none;
+}
+
+.homepage .nav-container,
+.homepage-main {
+    width: min(calc(100% - 2 * var(--homepage-gutter)), var(--homepage-width));
+    margin-inline: auto;
+}
+
+.homepage .nav-container {
+    min-height: 4.25rem;
+    height: auto;
+    padding: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    padding-block: 0.8rem;
+}
+
+.homepage .site-logo a {
+    color: var(--homepage-ink);
+    font-size: 1.05rem;
+    font-weight: 650;
+}
+
+.homepage .main-nav {
+    width: auto;
+}
+
+.homepage .nav-list {
+    gap: 0.35rem clamp(0.85rem, 3vw, 1.75rem);
+    justify-content: flex-start;
+}
+
+.homepage .nav-list a {
+    color: var(--homepage-muted);
+}
+
+.homepage .nav-list a:hover {
+    color: var(--homepage-link);
+}
+
+.homepage-main {
+    padding: clamp(2rem, 5vw, 4rem) 0 0;
+}
+
+.homepage-intro {
+    display: grid;
+    grid-template-columns: clamp(10rem, 21vw, 12.25rem) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 4.5rem);
+    align-items: start;
+    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+}
+
+.homepage-portrait {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+}
+
+.homepage-identity h1 {
+    margin: 1rem 0 0.25rem;
+    font-size: 1.3rem;
+    font-weight: 650;
+    line-height: 1.2;
+}
+
+.homepage-profile p {
+    margin: 0;
+    color: var(--homepage-muted);
+    font-size: 0.95rem;
+}
+
+.homepage-contact {
+    margin-top: 1.05rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--homepage-rule);
+}
+
+.homepage-contact ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.85rem;
+    margin: 0.35rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.925rem;
+}
+
+.homepage-contact a,
+.homepage #about a {
+    color: var(--homepage-link);
+    text-decoration: underline !important;
+    text-underline-offset: 0.17em;
+}
+
+.homepage #about,
+.homepage #sean-career-gantt {
+    padding-inline: 0;
+    margin-inline: 0;
+}
+
+.homepage #about {
+    margin-block: 0;
+}
+
+.homepage #about h2,
+.homepage #sean-career-gantt h2 {
+    margin: 0 0 1.1rem;
+    font-family: Georgia, serif;
+    color: var(--homepage-ink);
+    line-height: 1.12;
+    text-align: left;
+}
+
+.homepage #about h2 {
+    font-size: clamp(2.25rem, 4.5vw, 3.15rem);
+}
+
+.homepage #about p {
+    margin: 0;
+    color: #34404c;
+    font-size: 1.025rem;
+    line-height: 1.7;
+}
+
+.homepage #about p + p {
+    margin-top: 1em;
+}
+
+.homepage #sean-career-gantt {
+    padding-top: clamp(1.5rem, 3.5vw, 2.5rem);
+    border-top: 1px solid var(--homepage-rule);
+}
+
+.homepage #sean-career-gantt h2 {
+    font-size: clamp(1.75rem, 3vw, 2.2rem);
+}
+
+@media (max-width: 650px) {
+    .homepage-intro {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.75rem;
+    }
+
+    .homepage-profile {
+        display: grid;
+        grid-template-columns: clamp(5.5rem, 22vw, 7rem) minmax(0, 1fr);
+        gap: 0.75rem 1rem;
+        align-items: center;
+    }
+
+    .homepage-identity h1 {
+        margin-top: 0;
+    }
+
+    .homepage-contact {
+        grid-column: 1 / -1;
+        margin-top: 0;
+        padding-top: 0;
+        border: 0;
+    }
+}
