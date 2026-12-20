@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="assets/css/visit-analysis.css?v=4">
     <script defer src="assets/js/homepage-pageview.js"></script>
     <script defer src="assets/js/career-timeline.js?v=5"></script>
-    <script defer src="assets/js/visit-analysis.js?v=4"></script>
+    <script defer src="assets/js/visit-analysis.js?v=5"></script>
 </head>
 <body class="homepage">
     <header class="site-header">
@@ -77,26 +77,25 @@
             <figure>
                 <div class="visits-key">
                     <span>Observed</span>
-                    <span>Continuous-time Hawkes fit</span>
+                    <span>Hawkes fit with spline background</span>
                     <span>95% confidence interval</span>
                 </div>
                 <div class="visits-plot">
-                    <svg role="img" aria-label="Daily homepage pageviews and fitted counts with pointwise 95% confidence intervals"></svg>
+                    <svg role="img" aria-label="Daily homepage pageviews and fitted Hawkes counts with a spline background and pointwise 95% confidence intervals"></svg>
                     <input type="range" min="0" step="1" aria-label="Inspect daily pageviews, fitted count and confidence interval">
                     <div class="visits-tip" aria-hidden="true" hidden></div>
                 </div>
                 <figcaption>
                     <p>
-                        In the fitted Hawkes model, each pageview at time <math><msub><mi>t</mi><mi>i</mi></msub></math>
-                        raises the conditional visit rate above the baseline <math><mover><mi>μ</mi><mo>^</mo></mover></math>.
-                        Each increase starts at <math><mover><mi>η</mi><mo>^</mo></mover><mover><mi>β</mi><mo>^</mo></mover></math>
-                        and decays exponentially at rate <math><mover><mi>β</mi><mo>^</mo></mover></math>,
-                        where <math><mover><mi>η</mi><mo>^</mo></mover></math> is the branching ratio.
+                        In this continuous-time Hawkes model, a penalized cubic spline
+                        <math><mi>s</mi><mo>(</mo><mi>t</mi><mo>)</mo></math> lets the background visit rate change over time.
+                        Each pageview adds a temporary increase that decays exponentially.
+                        The fitted daily count integrates the conditional intensity over the observed part of day <math><mi>d</mi></math>.
                     </p>
                     <div class="visits-equations">
-                        <math display="block" aria-label="The fitted conditional intensity at t equals mu hat plus the sum over earlier visits of eta hat times beta hat times e to the power of negative beta hat times the elapsed time since each visit.">
+                        <math display="block" aria-label="The fitted conditional intensity at t equals the exponential of the fitted spline at t plus the sum over earlier visits of eta hat times beta hat times e to the power of negative beta hat times the elapsed time since each visit.">
                             <mover><mi>λ</mi><mo>^</mo></mover><mo>(</mo><mi>t</mi><mo>∣</mo><msub><mi>ℋ</mi><mi>t</mi></msub><mo>)</mo>
-                            <mo>=</mo><mover><mi>μ</mi><mo>^</mo></mover><mo>+</mo>
+                            <mo>=</mo><msup><mi>e</mi><mrow><mover><mi>s</mi><mo>^</mo></mover><mo>(</mo><mi>t</mi><mo>)</mo></mrow></msup><mo>+</mo>
                             <munder><mo>∑</mo><mrow><msub><mi>t</mi><mi>i</mi></msub><mo>&lt;</mo><mi>t</mi></mrow></munder>
                             <mover><mi>η</mi><mo>^</mo></mover><mover><mi>β</mi><mo>^</mo></mover>
                             <msup><mi>e</mi><mrow><mo>−</mo><mover><mi>β</mi><mo>^</mo></mover><mo>(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mi>i</mi></msub><mo>)</mo></mrow></msup>
@@ -109,13 +108,9 @@
                         </math>
                     </div>
                     <p>
-                        We integrated the conditional intensity over the observed portion
-                        <math><mo>[</mo><msub><mi>a</mi><mi>d</mi></msub><mo>,</mo><msub><mi>b</mi><mi>d</mi></msub><mo>]</mo></math>
-                        of each day <math><mi>d</mi></math> to obtain its fitted count
-                        <math><msub><mover><mi>N</mi><mo>^</mo></mover><mi>d</mi></msub></math>.
                         The history <math><msub><mi>ℋ</mi><mi>t</mi></msub></math> includes all pageviews before
                         <math><mi>t</mi></math>, including those earlier that day. Shading shows pointwise 95% confidence
-                        intervals for the fitted counts from 2,000 parametric bootstrap refits.
+                        intervals for the fitted counts from 2,000 parametric bootstrap refits with the smoothing penalty held fixed.
                     </p>
                 </figcaption>
             </figure>

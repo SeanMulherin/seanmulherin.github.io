@@ -136,7 +136,8 @@ def render_map(private, locations):
 
 def validate(data, counts, stop):
     """Reject extra fields, missing days and inconsistent statistics before publication."""
-    if set(data) != {"asOf", "count", "rmse", "history"}:
+    if (set(data) != {"model", "asOf", "count", "rmse", "history"}
+            or data["model"] != "spline-hawkes-v1"):
         raise ValueError("Unexpected output fields")
     history = data["history"]
     if (data["asOf"] != (stop - timedelta(days=1)).isoformat()

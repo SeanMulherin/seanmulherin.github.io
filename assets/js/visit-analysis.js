@@ -10,7 +10,8 @@
         if (!response.ok) throw new Error('Analysis unavailable');
         const data = await response.json();
         const rows = data.history;
-        if (!Array.isArray(rows) || rows.length < 2 || !Number.isFinite(data.rmse) ||
+        if (data.model !== 'spline-hawkes-v1' ||
+            !Array.isArray(rows) || rows.length < 2 || !Number.isFinite(data.rmse) ||
             !Number.isInteger(data.map?.mapped) || data.map.mapped < 1 || data.map.mapped > data.count ||
             !Array.isArray(data.map.legend) || !data.map.legend.length ||
             !data.map.legend.every(item => Number.isInteger(item.visits) && item.visits > 0 &&
