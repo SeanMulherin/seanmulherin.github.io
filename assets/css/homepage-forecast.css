@@ -1,0 +1,170 @@
+#homepage-forecast {
+    --observed: #245479;
+    --fitted: #b94a18;
+    --predicted: #07756b;
+    margin: 0;
+    padding: clamp(1.5rem, 3.5vw, 2.5rem) 0;
+    border-top: 1px solid var(--homepage-rule);
+    font-variant-numeric: tabular-nums;
+}
+
+.forecast-heading {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 2.5rem;
+}
+
+#forecast-title {
+    margin: 0;
+    font: normal clamp(1.75rem, 3vw, 2.2rem)/1.12 Georgia, serif;
+    text-align: left;
+    text-wrap: balance;
+    color: var(--homepage-ink);
+}
+
+.forecast-metric {
+    display: grid;
+    padding: 0 1rem 0 2rem;
+    border-left: 1px solid var(--homepage-rule);
+    font-size: .875rem;
+    color: var(--homepage-muted);
+}
+
+.forecast-metric span:first-child {
+    color: var(--homepage-ink);
+    font-weight: 600;
+}
+
+#forecast-rmse {
+    font: normal 2.75rem/1.08 Georgia, serif;
+    color: var(--observed);
+}
+
+#homepage-forecast figure {
+    margin: 1.6rem 0 0;
+}
+
+.forecast-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem 1.35rem;
+    align-items: center;
+    font-size: .9rem;
+}
+
+.forecast-key span:not(:last-child) {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+}
+
+.forecast-key span:not(:last-child)::before {
+    content: "";
+    width: 1.6rem;
+    border-top: 3px solid var(--observed);
+}
+
+.forecast-key span:nth-child(2)::before {
+    border-top: 3px solid var(--fitted);
+}
+
+.forecast-key span:nth-child(3)::before {
+    border-top: 3px dashed var(--predicted);
+}
+
+#forecast-period {
+    margin-left: auto;
+    color: var(--homepage-muted);
+}
+
+.forecast-plot {
+    position: relative;
+    margin: .55rem 0 .75rem;
+    cursor: crosshair;
+    touch-action: pan-y;
+}
+
+.forecast-plot svg {
+    display: block;
+    width: 100%;
+    height: clamp(215px, 25vw, 260px);
+    color: var(--homepage-muted);
+}
+
+.forecast-plot text {
+    font-size: .8125rem;
+    fill: currentColor;
+}
+
+.forecast-plot input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.forecast-plot:focus-within {
+    outline: 2px solid var(--observed);
+    outline-offset: 3px;
+}
+
+.forecast-tip {
+    position: absolute;
+    padding: .5rem .8rem;
+    border-radius: .3rem;
+    background: var(--homepage-ink);
+    color: #fff;
+    font-size: .825rem;
+    pointer-events: none;
+    line-height: 1.5;
+    white-space: pre;
+}
+
+#homepage-forecast figcaption {
+    font-size: .825rem;
+    color: var(--homepage-muted);
+}
+
+@media (max-width: 650px) {
+    .forecast-key {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: clamp(.65rem, 5vw, 1.8rem);
+        font-size: .8rem;
+    }
+
+    .forecast-key span:not(:last-child)::before {
+        width: 1rem;
+    }
+
+    .forecast-heading {
+        grid-template-columns: 1fr;
+        gap: .8rem;
+    }
+
+    .forecast-metric {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: .35rem;
+        font-size: .8rem;
+        padding: 0;
+        border: none;
+    }
+
+    #forecast-rmse {
+        font-size: 1.75rem;
+    }
+
+    #homepage-forecast figure {
+        margin-top: 1rem;
+    }
+
+    #forecast-period {
+        margin-left: 0;
+    }
+}
