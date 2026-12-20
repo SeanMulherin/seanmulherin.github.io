@@ -154,7 +154,19 @@ message(sprintf("Spline Hawkes penalty %.5g, effective df %.3f, AIC %.3f",
 
 # Thin a homogeneous Poisson process to get immigrants with spline intensity,
 # then simulate descendants recursively. Hold the selected penalty fixed.
-upper <- exp(max(p[ii])) # nonnegative B-splines sum to one
+# Because B-splines form a partition of unity, the largest coefficient
+# bounds the log rate. At the edges this bound can be extremely loose.
+upper <- exp(max(p[ii]))
+if (upper * H > 10 * length(x)) {
+  # The log rate on each interval is a cubic Bezier curve. Its four
+  # control values bound the whole segment, including interior maxima.
+  value <- drop(B(br) %*% p[ii])
+  slope <- drop(splines::splineDesign(knots, br, ord = 4,
+                                     derivs = rep(1L, length(br))) %*% p[ii])
+  upper <- exp(max(value, head(value, -1) + diff(br) * head(slope, -1) / 3,
+                   tail(value, -1) - diff(br) * tail(slope, -1) / 3))
+}
+stopifnot(is.finite(upper), upper * H < 1000 * length(x))
 simulate_hawkes <- function(){
   candidates <- runif(rpois(1,H*upper),0,H)
   probs <- exp(drop(B(candidates)%*%p[ii]))/upper
