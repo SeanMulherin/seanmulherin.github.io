@@ -124,35 +124,13 @@
     flex-wrap: wrap;
     gap: 1rem 4rem;
     margin-block: 1.2rem;
-    font-size: clamp(.95rem, 5vw, 1.28rem);
+    font-size: min(4.1vw, 1.28rem);
 }
 
 .visits-equations math {
     max-width: 100%;
     overflow: visible;
     padding-block: .15rem;
-}
-
-.visits-method {
-    margin-top: .75rem;
-}
-
-.visits-method summary {
-    width: fit-content;
-    color: var(--observed);
-    cursor: pointer;
-    font-size: .95rem;
-    font-weight: 600;
-}
-
-.visits-method summary:hover,
-.visits-method summary:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: .2em;
-}
-
-#visit-analysis .visits-method p {
-    margin-top: .75rem;
 }
 
 .visits-map {

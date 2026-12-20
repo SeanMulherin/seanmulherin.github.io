@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="assets/css/career-timeline.css?v=2">
     <link rel="stylesheet" href="assets/css/homepage.css">
-    <link rel="stylesheet" href="assets/css/visit-analysis.css?v=6">
+    <link rel="stylesheet" href="assets/css/visit-analysis.css?v=7">
     <script defer src="assets/js/homepage-pageview.js"></script>
     <script defer src="assets/js/career-timeline.js?v=5"></script>
     <script defer src="assets/js/visit-analysis.js?v=5"></script>
@@ -94,15 +94,17 @@
                         That increase decays exponentially at rate <math><mover><mi>β</mi><mo>^</mo></mover></math>.
                     </p>
                     <div class="visits-equations">
-                        <math display="block" aria-label="The fitted log background rate at t is the sum of eleven cubic B-spline basis functions weighted by their fitted coefficients.">
-                            <mover><mi>s</mi><mo>^</mo></mover><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo>
-                            <munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mn>11</mn></munderover>
-                            <msub><mover><mi>θ</mi><mo>^</mo></mover><mi>k</mi></msub>
-                            <msub><mi>B</mi><mi>k</mi></msub><mo>(</mo><mi>t</mi><mo>)</mo>
-                        </math>
-                        <math display="block" aria-label="The fitted conditional intensity at t equals the exponential of the fitted spline at t plus the sum over earlier visits of eta hat times beta hat times e to the power of negative beta hat times the elapsed time since each visit.">
-                            <mover><mi>λ</mi><mo>^</mo></mover><mo>(</mo><mi>t</mi><mo>∣</mo><msub><mi>ℋ</mi><mi>t</mi></msub><mo>)</mo>
-                            <mo>=</mo><msup><mi>e</mi><mrow><mover><mi>s</mi><mo>^</mo></mover><mo>(</mo><mi>t</mi><mo>)</mo></mrow></msup><mo>+</mo>
+                        <math display="block" aria-label="The fitted conditional intensity is the exponential of the sum of eleven weighted cubic B-spline basis functions, plus the sum over earlier pageviews of eta hat times beta hat times the exponential of negative beta hat times the time since each visit.">
+                            <mover><mi>λ</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo>∣</mo><msub><mi>ℋ</mi><mi>t</mi></msub><mo stretchy="false">)</mo>
+                            <mo>=</mo><mi>exp</mi>
+                            <mrow>
+                                <mo>[</mo>
+                                <munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mn>11</mn></munderover>
+                                <msub><mover><mi>θ</mi><mo>^</mo></mover><mi>k</mi></msub>
+                                <msub><mi>B</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo>
+                                <mo>]</mo>
+                            </mrow>
+                            <mo>+</mo>
                             <munder><mo>∑</mo><mrow><msub><mi>t</mi><mi>i</mi></msub><mo>&lt;</mo><mi>t</mi></mrow></munder>
                             <mover><mi>η</mi><mo>^</mo></mover><mover><mi>β</mi><mo>^</mo></mover>
                             <msup><mi>e</mi><mrow><mo>−</mo><mover><mi>β</mi><mo>^</mo></mover><mo>(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mi>i</mi></msub><mo>)</mo></mrow></msup>
@@ -120,40 +122,6 @@
                         of each day. The history <math><msub><mi>ℋ</mi><mi>t</mi></msub></math> includes visits earlier that same day,
                         so the curve describes in-sample fit. Shading shows pointwise 95% confidence intervals for the fitted counts.
                     </p>
-                    <details class="visits-method">
-                        <summary>How the model is fitted</summary>
-                        <p>
-                            Each morning, an automated workflow refits the model using all recorded pageview times through the previous day.
-                            The spline uses 11 cubic basis functions over eight equal time intervals.
-                            The penalty smooths the log background rate by limiting the second differences
-                            <math><msub><mi>D</mi><mn>2</mn></msub><mi mathvariant="bold">θ</mi></math> of the spline coefficients.
-                        </p>
-                        <div class="visits-equations">
-                            <math display="block" aria-label="The penalized log likelihood is the event-time log likelihood minus rho over two times the squared Euclidean norm of the second differences of theta.">
-                                <msub><mi>ℓ</mi><mi>ρ</mi></msub><mo>=</mo>
-                                <mi>ℓ</mi><mo>(</mo><mi mathvariant="bold">θ</mi><mo>,</mo><mi>η</mi><mo>,</mo><mi>β</mi><mo>)</mo>
-                                <mo>−</mo><mfrac><mi>ρ</mi><mn>2</mn></mfrac>
-                                <msubsup><mrow><mo>‖</mo><msub><mi>D</mi><mn>2</mn></msub><mi mathvariant="bold">θ</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
-                            </math>
-                            <math display="block" aria-label="AIC is minus twice the unpenalized log likelihood at the fitted parameters plus twice the effective degrees of freedom.">
-                                <mi>AIC</mi><mo>=</mo><mo>−</mo><mn>2</mn><mi>ℓ</mi><mo>(</mo>
-                                <mover><mi mathvariant="bold">θ</mi><mo>^</mo></mover><mo>,</mo>
-                                <mover><mi>η</mi><mo>^</mo></mover><mo>,</mo><mover><mi>β</mi><mo>^</mo></mover><mo>)</mo>
-                                <mo>+</mo><mn>2</mn><mspace width="0.17em"></mspace><mi>edf</mi>
-                            </math>
-                        </div>
-                        <p>
-                            For each smoothing weight <math><mi>ρ</mi></math>, I maximize the penalized log likelihood over the
-                            spline coefficients <math><mi mathvariant="bold">θ</mi></math>, branching ratio <math><mi>η</mi></math>,
-                            and decay rate <math><mi>β</mi></math>. I select the weight that minimizes AIC using the
-                            unpenalized event-time log likelihood and effective degrees of freedom (edf).
-                        </p>
-                        <p>
-                            For the parametric bootstrap, I simulate 2,000 pageview histories from the fitted model and refit it to each one
-                            with the selected smoothing weight held fixed. I evaluate each refit on the observed history
-                            and use the 2.5th and 97.5th percentiles of the fitted counts for each day.
-                        </p>
-                    </details>
                 </figcaption>
             </figure>
             <div class="visits-map" hidden>
