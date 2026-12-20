@@ -129,7 +129,7 @@
 
 .visits-equations math {
     max-width: 100%;
-    overflow-x: auto;
+    overflow: visible;
     padding-block: .15rem;
 }
 
