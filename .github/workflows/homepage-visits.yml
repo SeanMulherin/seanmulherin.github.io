@@ -24,10 +24,10 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: tools/visit-analysis
-      - name: Install R, jsonlite and spatial tools
+      - name: Install R and jsonlite
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends r-base-core r-cran-jsonlite r-cran-sf
+          sudo apt-get install -y --no-install-recommends r-base-core r-cran-jsonlite
       - name: Fit the model and render the map through yesterday in Los Angeles
         env:
           OPENBLAS_NUM_THREADS: 1
