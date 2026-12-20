@@ -8,11 +8,8 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="assets/css/career-timeline.css?v=2">
     <link rel="stylesheet" href="assets/css/homepage.css">
-    <link rel="stylesheet" href="assets/css/homepage-forecast.css">
     <script defer src="assets/js/homepage-pageview.js"></script>
     <script defer src="assets/js/career-timeline.js?v=5"></script>
-    <script defer src="assets/js/homepage-forecast-data.js"></script>
-    <script defer src="assets/js/homepage-forecast.js"></script>
 </head>
 <body class="homepage">
     <header class="site-header">
@@ -68,31 +65,6 @@
                 </p>
             </section>
         </div>
-
-        <section id="homepage-forecast" aria-labelledby="forecast-title" hidden>
-            <div class="forecast-heading">
-                <h2 id="forecast-title">Daily homepage visits</h2>
-                <div class="forecast-metric">
-                    <span>In-sample RMSE</span>
-                    <strong id="forecast-rmse"></strong>
-                    <span>pageviews per day</span>
-                </div>
-            </div>
-            <figure>
-                <div class="forecast-key">
-                    <span>Observed</span>
-                    <span>Discrete Hawkes fit</span>
-                    <span>7-day forecast</span>
-                    <span id="forecast-period"></span>
-                </div>
-                <div class="forecast-plot">
-                    <svg role="img" aria-label="Daily homepage pageviews, fitted counts and the next seven days of forecasts"></svg>
-                    <input type="range" min="0" step="1" aria-label="Inspect daily pageviews and forecasts">
-                    <div class="forecast-tip" aria-hidden="true" hidden></div>
-                </div>
-                <figcaption id="forecast-scope"></figcaption>
-            </figure>
-        </section>
 
         <section id="sean-career-gantt" aria-label="Career timeline from 2015 to the present">
             <h2>Career timeline</h2>
