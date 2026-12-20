@@ -8,10 +8,10 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="assets/css/career-timeline.css?v=2">
     <link rel="stylesheet" href="assets/css/homepage.css">
-    <link rel="stylesheet" href="assets/css/visit-analysis.css?v=3">
+    <link rel="stylesheet" href="assets/css/visit-analysis.css?v=4">
     <script defer src="assets/js/homepage-pageview.js"></script>
     <script defer src="assets/js/career-timeline.js?v=5"></script>
-    <script defer src="assets/js/visit-analysis.js?v=3"></script>
+    <script defer src="assets/js/visit-analysis.js?v=4"></script>
 </head>
 <body class="homepage">
     <header class="site-header">
@@ -120,13 +120,10 @@
                 </figcaption>
             </figure>
             <div class="visits-map" hidden>
-                <img src="assets/data/visit-world.png" alt="" width="2048" height="858">
+                <img src="assets/data/visit-world.png?v=2" alt="" width="2048" height="858">
                 <img id="visits-markers" alt="Approximate locations of homepage visits worldwide" width="2048" height="858">
-                <input type="range" min="0" step="1" value="0" aria-label="Explore approximate visit locations and counts with the arrow keys">
-                <span class="visits-map-ring" aria-hidden="true" hidden></span>
-                <div class="visits-map-tip" aria-hidden="true" hidden></div>
+                <div class="visits-map-legend">Visits</div>
             </div>
-            <small>Updated through <time></time> · Approximate locations via <a href="https://www.geonames.org/">GeoNames</a></small>
         </section>
 
         <section id="sean-career-gantt" aria-label="Career timeline from 2015 to the present">

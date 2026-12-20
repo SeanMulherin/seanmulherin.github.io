@@ -12,12 +12,9 @@
         const rows = data.history;
         if (!Array.isArray(rows) || rows.length < 2 || !Number.isFinite(data.rmse) ||
             !Number.isInteger(data.map?.mapped) || data.map.mapped < 1 || data.map.mapped > data.count ||
-            !Array.isArray(data.map.points) || !data.map.points.every(p =>
-                Number.isFinite(p.x) && p.x >= 0 && p.x <= 2048 &&
-                Number.isFinite(p.y) && p.y >= 0 && p.y <= 858 &&
-                Number.isFinite(p.r) && p.r > 0 && typeof p.label === 'string' && p.label &&
-                Number.isInteger(p.visits) && p.visits > 0) ||
-            data.map.points.reduce((n, p) => n + p.visits, 0) !== data.map.mapped ||
+            !Array.isArray(data.map.legend) || !data.map.legend.length ||
+            !data.map.legend.every(item => Number.isInteger(item.visits) && item.visits > 0 &&
+                Number.isFinite(item.diameter) && item.diameter > 0) ||
             typeof data.map.png !== 'string' || !data.map.png.startsWith('iVBORw0KGgo') ||
             data.asOf !== rows[rows.length - 1].date ||
             !rows.every(row => Number.isFinite(Date.parse(row.date)) &&
@@ -44,11 +41,8 @@
     });
     const svg = root.querySelector('svg');
     const plot = root.querySelector('.visits-plot');
-    const slider = plot.querySelector('input');
+    const slider = root.querySelector('input');
     const tip = root.querySelector('.visits-tip');
-    const updated = root.querySelector('time');
-    updated.dateTime = data.asOf;
-    updated.textContent = fullDate.format(dates[last]);
     root.querySelector('#visits-rmse').textContent = data.rmse.toFixed(2);
     slider.max = last;
     slider.value = last;
@@ -60,96 +54,19 @@
     markers.alt = 'World map of ' + data.map.mapped.toLocaleString('en-US') +
         ' homepage visits with approximate locations. Circle area represents pageview count.';
     markers.src = 'data:image/png;base64,' + data.map.png;
-    Promise.all([...map.querySelectorAll('img')].map(image => image.decode()))
-        .then(() => {
-            map.hidden = false;
-            enableMap(data.map.points);
-        })
-        .catch(() => { map.hidden = true; });
-
-    function enableMap(points) {
-        const control = map.querySelector('input');
-        const bubble = map.querySelector('.visits-map-tip');
-        const ring = map.querySelector('.visits-map-ring');
-        control.max = points.length - 1;
-        let lastTap;
-
-        function show(i) {
-            const { x, y, r, label, visits } = points[i];
-            const count = visits.toLocaleString('en-US') + (visits === 1 ? ' visit' : ' visits');
-            control.value = i;
-            control.setAttribute('aria-valuetext', label + ', ' + count);
-            bubble.textContent = label + '\n' + count;
-            bubble.hidden = ring.hidden = false;
-            const scale = markers.clientWidth / markers.naturalWidth;
-            const cx = x * scale, cy = y * scale, radius = Math.max(3, r * scale);
-            ring.style.left = cx + 'px';
-            ring.style.top = cy + 'px';
-            ring.style.width = 2 * radius + 'px';
-            const above = cy - radius - 9 - bubble.offsetHeight;
-            bubble.style.top = (above >= 0 ? above : cy + radius + 9) + 'px';
-            bubble.style.left = Math.max(0, Math.min(cx - bubble.offsetWidth / 2,
-                map.clientWidth - bubble.offsetWidth)) + 'px';
-        }
-
-        function dismiss() {
-            bubble.hidden = ring.hidden = true;
-            map.style.cursor = '';
-            lastTap = null;
-        }
-
-        function locate(event, pressed) {
-            const box = markers.getBoundingClientRect();
-            const scale = box.width / markers.naturalWidth;
-            const x = event.clientX - box.left, y = event.clientY - box.top;
-            const touch = event.pointerType !== 'mouse';
-            const repeat = lastTap && Math.hypot(x - lastTap.x, y - lastTap.y) < (touch ? 4 : 1);
-            if (repeat && !pressed) return;
-            const hits = [];
-            points.forEach((p, i) => {
-                const distance = Math.hypot(x - p.x * scale, y - p.y * scale);
-                const radius = p.r * scale;
-                if (distance <= Math.max(radius, touch ? 13 : 5)) {
-                    hits.push({i, distance, outside: distance > radius});
-                }
-            });
-            if (!hits.length) return dismiss();
-            hits.sort((a, b) => a.outside - b.outside || a.distance - b.distance);
-            // A repeat click or tap reaches circles with nearly identical centers.
-            let index = 0;
-            if (repeat) {
-                index = (hits.findIndex(h => h.i === lastTap.i) + 1) % hits.length;
-            }
-            const i = hits[index].i;
-            lastTap = pressed ? {x, y, i} : null;
-            map.style.cursor = 'pointer';
-            if (bubble.hidden || +control.value !== i) show(i);
-        }
-
-        map.addEventListener('pointermove', e => {
-            if (e.pointerType === 'mouse') locate(e, false);
-        });
-        map.addEventListener('pointerleave', e => {
-            if (e.pointerType === 'mouse') dismiss();
-        });
-        map.addEventListener('pointerdown', e => {
-            control.blur();
-            locate(e, true);
-        });
-        map.addEventListener('pointercancel', dismiss);
-        document.addEventListener('pointerdown', e => {
-            if (!map.contains(e.target)) dismiss();
-        });
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') dismiss();
-        });
-        control.addEventListener('focus', () => show(+control.value));
-        control.addEventListener('input', () => show(+control.value));
-        control.addEventListener('blur', dismiss);
-        new ResizeObserver(() => {
-            if (!bubble.hidden) show(+control.value);
-        }).observe(map);
+    const legend = map.querySelector('.visits-map-legend');
+    const imageWidth = Number(markers.getAttribute('width'));
+    for (const { visits, diameter } of data.map.legend) {
+        const entry = document.createElement('span');
+        const dot = document.createElement('i');
+        dot.className = 'visits-map-dot';
+        dot.style.width = (100 * diameter / imageWidth) + 'cqw';
+        entry.append(dot, visits.toLocaleString('en-US'));
+        legend.append(entry);
     }
+    Promise.all([...map.querySelectorAll('img')].map(image => image.decode()))
+        .then(() => { map.hidden = false; })
+        .catch(() => { map.hidden = true; });
 
     const peak = rows.reduce((p, row, i) => row.actual > rows[p].actual ? i : p, 0);
     const max = rows.reduce((m, r) => Math.max(m, r.actual, r.upper, r.fitted), 1);

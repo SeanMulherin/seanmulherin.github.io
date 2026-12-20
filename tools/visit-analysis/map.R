@@ -1,9 +1,9 @@
 #!/usr/bin/env Rscript
 # Rebuild the background only when changing the projection or styling:
 # Rscript --vanilla tools/visit-analysis/map.R --basemap assets/data/visit-world.png
-# Daily refresh: Rscript --vanilla tools/visit-analysis/map.R GROUPS.csv OVERLAY.png PIXELS.csv
+# Daily refresh: Rscript --vanilla tools/visit-analysis/map.R GROUPS.csv OVERLAY.png LEGEND.csv
 args <- commandArgs(trailingOnly = TRUE)
-if (!length(args) %in% 2:3) stop("Expected INPUT OUTPUT.png [PIXELS.csv]")
+if (!length(args) %in% 2:3) stop("Expected INPUT OUTPUT.png [LEGEND.csv]")
 Sys.umask("0077")
 script <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])
 parallels <- file.path(dirname(normalizePath(script)), "robinson.csv")
@@ -35,8 +35,7 @@ markers <- function(path) {
     if (!all(vapply(d, is.numeric, logical(1))) ||
         any(!is.finite(as.matrix(d))) || any(abs(d$lat) > 90 | abs(d$lon) > 180) ||
         any(d$visits < 1 | d$visits != floor(d$visits))) stop("Invalid map groups")
-    # Keep the input order for matching labels. Draw larger circles first.
-    draw <- order(-d$visits)
+    d <- d[order(-d$visits), ]
     # Robinson parallels are horizontal and equally spaced in longitude.
     # Interpolation of the fixed outline stays within 0.001 pixel of PROJ.
     edge <- read.csv(parallels)
@@ -44,22 +43,23 @@ markers <- function(path) {
     at_lat <- function(v) spline(edge$lat, v, xout = abs(d$lat))$y
     p <- cbind(at_lat(edge$xmax) * d$lon / 180, at_lat(edge$y) * sign(d$lat))
     # Scale all radii together as traffic grows to keep area proportional.
-    radius <- .11 * sqrt(d$visits) * min(1, sqrt(60 / max(d$visits)))
+    peak <- max(d$visits)
+    radius <- function(n) .11 * sqrt(n) * min(1, sqrt(60 / peak))
     # The preview crops the polar caps. Keep exceptional points on the frame.
     p[, 2] <- pmin(7.9, pmax(-6.45, p[, 2]))
-    symbols(p[draw, , drop = FALSE], circles = radius[draw], inches = FALSE, add = TRUE, fg = "white",
+    symbols(p, circles = radius(d$visits), inches = FALSE, add = TRUE, fg = "white",
             bg = adjustcolor("#CA471C", .84), lwd = 1.1)
     if (length(args) == 3L) {
-        pixels <- data.frame(x = round(grconvertX(p[,1], "user", "device"), 1),
-                             y = round(grconvertY(p[,2], "user", "device"), 1),
-                             r = round(radius * dev.size("px")[1] / diff(par("usr")[1:2]), 1))
-        write.csv(pixels, args[3], row.names = FALSE)
+        # Use the same radius function and device scale as the plotted circles.
+        visits <- c(1, 5, 10, 20, 40) * 2^max(0, floor(log2(peak / 40)))
+        diameter <- 2 * radius(visits) * dev.size("px")[1] / diff(par("usr")[1:2])
+        write.csv(data.frame(visits, diameter = round(diameter, 2)), args[3], row.names = FALSE)
     }
 }
 
 base <- args[1] == "--basemap"
 png(args[2], type = "cairo", width = 2048, height = 858, res = 146,
-    bg = if (base) "#F5F9FB" else "transparent")
+    bg = if (base) "white" else "transparent")
 par(mar = rep(0, 4), xaxs = "i", yaxs = "i")
 plot.new()
 plot.window(xlim = c(-17.12, 17.12), ylim = c(-6.45, 7.9), asp = 1)
