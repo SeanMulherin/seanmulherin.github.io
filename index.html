@@ -8,8 +8,10 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="assets/css/career-timeline.css?v=2">
     <link rel="stylesheet" href="assets/css/homepage.css">
+    <link rel="stylesheet" href="assets/css/visit-analysis.css">
     <script defer src="assets/js/homepage-pageview.js"></script>
     <script defer src="assets/js/career-timeline.js?v=5"></script>
+    <script defer src="assets/js/visit-analysis.js"></script>
 </head>
 <body class="homepage">
     <header class="site-header">
@@ -65,6 +67,60 @@
                 </p>
             </section>
         </div>
+
+        <section id="visit-analysis" data-source="https://raw.githubusercontent.com/SeanMulherin/seanmulherin.github.io/main/assets/data/visit-analysis.json"
+                 aria-labelledby="visits-title" hidden>
+            <div class="visits-heading">
+                <h2 id="visits-title">Daily homepage visits</h2>
+                <strong>In-sample RMSE <span id="visits-rmse"></span> pageviews/day</strong>
+            </div>
+            <figure>
+                <div class="visits-key">
+                    <span>Observed</span>
+                    <span>Continuous-time Hawkes fit</span>
+                    <span>95% confidence interval</span>
+                </div>
+                <div class="visits-plot">
+                    <svg role="img" aria-label="Daily homepage pageviews and fitted counts with pointwise 95% confidence intervals"></svg>
+                    <input type="range" min="0" step="1" aria-label="Inspect daily pageviews, fitted count and confidence interval">
+                    <div class="visits-tip" aria-hidden="true" hidden></div>
+                </div>
+                <figcaption>
+                    <p>
+                        In the fitted Hawkes model, each pageview at time <math><msub><mi>t</mi><mi>i</mi></msub></math>
+                        raises the conditional visit rate above the baseline <math><mover><mi>μ</mi><mo>^</mo></mover></math>.
+                        Each increase starts at <math><mover><mi>η</mi><mo>^</mo></mover><mover><mi>β</mi><mo>^</mo></mover></math>
+                        and decays exponentially at rate <math><mover><mi>β</mi><mo>^</mo></mover></math>,
+                        where <math><mover><mi>η</mi><mo>^</mo></mover></math> is the branching ratio.
+                    </p>
+                    <div class="visits-equations">
+                        <math display="block" aria-label="The fitted conditional intensity at t equals mu hat plus the sum over earlier visits of eta hat times beta hat times e to the power of negative beta hat times the elapsed time since each visit.">
+                            <mover><mi>λ</mi><mo>^</mo></mover><mo>(</mo><mi>t</mi><mo>∣</mo><msub><mi>ℋ</mi><mi>t</mi></msub><mo>)</mo>
+                            <mo>=</mo><mover><mi>μ</mi><mo>^</mo></mover><mo>+</mo>
+                            <munder><mo>∑</mo><mrow><msub><mi>t</mi><mi>i</mi></msub><mo>&lt;</mo><mi>t</mi></mrow></munder>
+                            <mover><mi>η</mi><mo>^</mo></mover><mover><mi>β</mi><mo>^</mo></mover>
+                            <msup><mi>e</mi><mrow><mo>−</mo><mover><mi>β</mi><mo>^</mo></mover><mo>(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mi>i</mi></msub><mo>)</mo></mrow></msup>
+                        </math>
+                        <math display="block" aria-label="The fitted count on day d is the integral of the fitted conditional intensity from a sub d to b sub d.">
+                            <msub><mover><mi>N</mi><mo>^</mo></mover><mi>d</mi></msub><mo>=</mo>
+                            <msubsup><mo>∫</mo><msub><mi>a</mi><mi>d</mi></msub><msub><mi>b</mi><mi>d</mi></msub></msubsup>
+                            <mover><mi>λ</mi><mo>^</mo></mover><mo>(</mo><mi>t</mi><mo>∣</mo><msub><mi>ℋ</mi><mi>t</mi></msub><mo>)</mo>
+                            <mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi>
+                        </math>
+                    </div>
+                    <p>
+                        We integrated the conditional intensity over the observed portion
+                        <math><mo>[</mo><msub><mi>a</mi><mi>d</mi></msub><mo>,</mo><msub><mi>b</mi><mi>d</mi></msub><mo>]</mo></math>
+                        of each day <math><mi>d</mi></math> to obtain its fitted count
+                        <math><msub><mover><mi>N</mi><mo>^</mo></mover><mi>d</mi></msub></math>.
+                        The history <math><msub><mi>ℋ</mi><mi>t</mi></msub></math> includes all pageviews before
+                        <math><mi>t</mi></math>, including those earlier that day. Shading shows pointwise 95% confidence
+                        intervals for the fitted counts from 2,000 parametric bootstrap refits.
+                    </p>
+                </figcaption>
+            </figure>
+            <small>Updated through <time></time></small>
+        </section>
 
         <section id="sean-career-gantt" aria-label="Career timeline from 2015 to the present">
             <h2>Career timeline</h2>

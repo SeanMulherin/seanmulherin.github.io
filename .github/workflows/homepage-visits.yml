@@ -1,0 +1,58 @@
+name: Daily homepage visits
+on:
+  schedule:
+    - cron: '0 6 * * *'
+      timezone: America/Los_Angeles
+  workflow_dispatch:
+
+concurrency:
+  group: daily-homepage-visits
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  refresh:
+    if: github.repository_id == '692254547' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/visit-analysis
+      - name: Install R and jsonlite
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends r-base-core r-cran-jsonlite
+      - name: Fit and validate through yesterday in Los Angeles
+        env:
+          OPENBLAS_NUM_THREADS: 1
+          OMP_NUM_THREADS: 1
+        run: python3 tools/visit-analysis/refresh.py
+      - name: Publish only validated daily aggregates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          file=assets/data/visit-analysis.json
+          endpoint="repos/$GITHUB_REPOSITORY/contents/$file"
+          gh api "$endpoint?ref=main" > "$RUNNER_TEMP/existing.json"
+          sha=$(jq -er '.sha' "$RUNNER_TEMP/existing.json")
+          previous=$(jq -r '.content' "$RUNNER_TEMP/existing.json" | base64 -d | jq -er '.asOf')
+          through=$(jq -er '.asOf' "$file")
+          if [[ "$previous" > "$through" ]]; then
+            echo "A newer result is already published."
+            exit 1
+          fi
+          if [[ "$(git hash-object "$file")" == "$sha" ]]; then
+            echo "Already up to date."
+            exit 0
+          fi
+          base64 -w 0 "$file" > "$RUNNER_TEMP/aggregate.b64"
+          gh api -X PUT "$endpoint" -f branch=main -f sha="$sha" \
+            -f message="Refresh daily visit analysis through $through" \
+            -F content=@"$RUNNER_TEMP/aggregate.b64" --jq '.commit.html_url'
