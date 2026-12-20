@@ -11,6 +11,8 @@
         const data = await response.json();
         const rows = data.history;
         if (!Array.isArray(rows) || rows.length < 2 || !Number.isFinite(data.rmse) ||
+            !Number.isInteger(data.map?.mapped) || data.map.mapped < 1 || data.map.mapped > data.count ||
+            typeof data.map.png !== 'string' || !data.map.png.startsWith('iVBORw0KGgo') ||
             data.asOf !== rows[rows.length - 1].date ||
             !rows.every(row => Number.isFinite(Date.parse(row.date)) &&
                 [row.actual, row.fitted, row.lower, row.upper].every(Number.isFinite))) {
@@ -45,6 +47,16 @@
     slider.max = last;
     slider.value = last;
     root.hidden = false;
+
+    // The markers and the chart share one snapshot. No per-visit records reach the browser.
+    const map = root.querySelector('.visits-map');
+    const markers = map.querySelector('#visits-markers');
+    markers.alt = 'World map of ' + data.map.mapped.toLocaleString('en-US') +
+        ' homepage visits with approximate locations. Circle area represents pageview count.';
+    markers.src = 'data:image/png;base64,' + data.map.png;
+    Promise.all([...map.querySelectorAll('img')].map(image => image.decode()))
+        .then(() => { map.hidden = false; })
+        .catch(() => { map.hidden = true; });
 
     const peak = rows.reduce((p, row, i) => row.actual > rows[p].actual ? i : p, 0);
     const max = rows.reduce((m, r) => Math.max(m, r.actual, r.upper, r.fitted), 1);

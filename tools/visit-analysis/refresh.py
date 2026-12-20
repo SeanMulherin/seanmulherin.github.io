@@ -1,10 +1,12 @@
-"""Generate a public daily series from private Firestore event times."""
+"""Build the daily series and a raster visit map from one private snapshot."""
 import argparse
+import base64
 import csv
 import json
 import math
 import os
 import ssl
+import struct
 import subprocess
 import tempfile
 from collections import Counter
@@ -56,12 +58,12 @@ def cloud_token():
     })["access_token"]
 
 
-def read_times(token, cutoff):
+def read_visits(token, cutoff):
     end = cutoff.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     field = {"fieldPath": "visited_at"}
     query = {
         "from": [{"collectionId": "homepage_pageviews"}],
-        "select": {"fields": [field]},
+        "select": {"fields": [field, {"fieldPath": "latitude"}, {"fieldPath": "longitude"}]},
         "where": {"fieldFilter": {"field": field, "op": "LESS_THAN",
                                   "value": {"timestampValue": end}}},
         "orderBy": [{"field": f, "direction": "ASCENDING"}
@@ -81,11 +83,49 @@ def read_times(token, cutoff):
             if doc["name"] in seen:
                 raise ValueError("Duplicate document in pageview query")
             seen.add(doc["name"])
-            yield doc["fields"]["visited_at"]["timestampValue"]
+            fields = doc["fields"]
+            yield fields["visited_at"]["timestampValue"], location(fields)
         if len(docs) < BATCH:
             return
         query["startAt"] = {"before": False, "values": [
             docs[-1]["fields"]["visited_at"], {"referenceValue": docs[-1]["name"]}]}
+
+
+def location(fields):
+    """Missing or invalid geography must not exclude a visit from the time series."""
+    coords = []
+    for key, limit in (("latitude", 90), ("longitude", 180)):
+        cell = fields.get(key, {})
+        value = cell.get("doubleValue", cell.get("integerValue"))
+        try:
+            coordinate = float(value)
+        except (TypeError, ValueError):
+            return None
+        if not -limit <= coordinate <= limit:
+            return None
+        coords.append(round(coordinate, 1))
+    return tuple(coords) if any(coords) else None
+
+
+def render_map(private, locations):
+    # Keep per-location counts out of the public feed. Only the transparent
+    # marker image and its total leave the temporary directory.
+    if not locations:
+        raise ValueError("No usable locations in the visit history")
+    source, image = private / "points.csv", private / "markers.png"
+    with source.open("w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(("lat", "lon", "visits"))
+        for (lat, lon), n in locations.most_common():
+            writer.writerow((lat, lon, n))
+    subprocess.run(["Rscript", "--vanilla", Path(__file__).with_name("map.R"),
+                    source, image], check=True)
+    png = image.read_bytes()
+    if (len(png) < 33 or not png.startswith(b"\x89PNG\r\n\x1a\n")
+            or struct.unpack_from(">II", png, 16) != (2048, 858)
+            or not png.endswith(b"IEND\xaeB`\x82")):
+        raise ValueError("Invalid map image")
+    return {"mapped": sum(locations.values()), "png": base64.b64encode(png).decode("ascii")}
 
 
 def validate(data, counts, stop):
@@ -118,26 +158,34 @@ def main():
                              "--account", args.account], capture_output=True, check=True,
                             text=True, timeout=60).stdout.strip() if args.account else cloud_token())
     counts = Counter()
+    locations = Counter()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as private:
         source = Path(private) / "times.csv"
         with source.open("w", newline="") as f:
             writer = csv.writer(f)
             writer.writerow(["visited_at"])
-            for stamp in read_times(token, cutoff):
+            for stamp, point in read_visits(token, cutoff):
                 instant = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
                 day = instant.astimezone(PACIFIC).date()
                 if not START <= day < stop:
                     raise ValueError("Pageview outside observation window")
                 counts[day] += 1
+                if point is not None:
+                    locations[point] += 1
                 writer.writerow([stamp])
         if not counts or min(counts) != START:
             raise ValueError("Missing launch history")
+        markers = render_map(Path(private), locations)
         result = Path(private) / "daily.json"
         subprocess.run(["Rscript", "--vanilla", Path(__file__).with_name("fit.R"),
                         source, result, stop.isoformat()], check=True)
         data = json.loads(result.read_text())
         validate(data, counts, stop)
+        if markers["mapped"] > data["count"]:
+            raise ValueError("Location count exceeds total pageviews")
+        data["map"] = markers
+        print(f"Mapped {markers['mapped']} of {data['count']} pageviews through {data['asOf']}.")
         with tempfile.NamedTemporaryFile(mode="w", dir=OUTPUT.parent, delete=False) as out:
             json.dump(data, out, separators=(",", ":"), allow_nan=False)
             out.write("\n")

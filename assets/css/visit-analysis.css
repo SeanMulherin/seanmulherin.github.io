@@ -133,6 +133,22 @@
     padding-block: .15rem;
 }
 
+.visits-map {
+    position: relative;
+    margin-top: clamp(1.25rem, 3vw, 2rem);
+}
+
+.visits-map img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+#visits-markers {
+    position: absolute;
+    inset: 0;
+}
+
 #visit-analysis small {
     display: block;
     margin-top: .8rem;

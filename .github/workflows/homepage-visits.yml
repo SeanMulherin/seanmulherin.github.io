@@ -24,16 +24,16 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: tools/visit-analysis
-      - name: Install R and jsonlite
+      - name: Install R, jsonlite and spatial tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends r-base-core r-cran-jsonlite
-      - name: Fit and validate through yesterday in Los Angeles
+          sudo apt-get install -y --no-install-recommends r-base-core r-cran-jsonlite r-cran-sf
+      - name: Fit the model and render the map through yesterday in Los Angeles
         env:
           OPENBLAS_NUM_THREADS: 1
           OMP_NUM_THREADS: 1
         run: python3 tools/visit-analysis/refresh.py
-      - name: Publish only validated daily aggregates
+      - name: Publish the chart and map together
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
