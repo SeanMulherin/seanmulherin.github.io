@@ -87,15 +87,16 @@
                 </div>
                 <figcaption>
                     <p>
-                        I model the timing of homepage visits with a continuous-time Hawkes process.
-                        A penalized cubic B-spline captures gradual changes in the log background rate.
+                        I model the timing of homepage visits with a continuous-time non-stationary Hawkes process.
+                        A penalized cubic B-spline models the logarithm of the time-varying background rate
+                        <math><mi>μ</mi><mo>(</mo><mi>t</mi><mo>)</mo></math>.
                         Each pageview at time <math><msub><mi>t</mi><mi>i</mi></msub></math> raises the fitted intensity by
                         <math><mover><mi>η</mi><mo>^</mo></mover><mover><mi>β</mi><mo>^</mo></mover></math>.
                         That increase decays exponentially at rate <math><mover><mi>β</mi><mo>^</mo></mover></math>.
                     </p>
                     <div class="visits-equations">
-                        <math display="block" aria-label="The fitted conditional intensity is the exponential of the sum of eleven weighted cubic B-spline basis functions, plus the sum over earlier pageviews of eta hat times beta hat times the exponential of negative beta hat times the time since each visit.">
-                            <mover><mi>λ</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo>∣</mo><msub><mi>ℋ</mi><mi>t</mi></msub><mo stretchy="false">)</mo>
+                        <math display="block" aria-label="The background rate mu of t equals the exponential of the sum from k equals one to eleven of theta hat sub k times B sub k of t.">
+                            <mi>μ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo>
                             <mo>=</mo><mi>exp</mi>
                             <mrow>
                                 <mo>[</mo>
@@ -104,7 +105,10 @@
                                 <msub><mi>B</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo>
                                 <mo>]</mo>
                             </mrow>
-                            <mo>+</mo>
+                        </math>
+                        <math display="block" aria-label="The fitted conditional intensity at t equals mu of t plus the sum over earlier pageviews of eta hat times beta hat times the exponential of negative beta hat times the elapsed time since each visit.">
+                            <mover><mi>λ</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo>∣</mo><msub><mi>ℋ</mi><mi>t</mi></msub><mo stretchy="false">)</mo>
+                            <mo>=</mo><mi>μ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo>
                             <munder><mo>∑</mo><mrow><msub><mi>t</mi><mi>i</mi></msub><mo>&lt;</mo><mi>t</mi></mrow></munder>
                             <mover><mi>η</mi><mo>^</mo></mover><mover><mi>β</mi><mo>^</mo></mover>
                             <msup><mi>e</mi><mrow><mo>−</mo><mover><mi>β</mi><mo>^</mo></mover><mo>(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mi>i</mi></msub><mo>)</mo></mrow></msup>
