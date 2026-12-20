@@ -9,13 +9,15 @@ import ssl
 import struct
 import subprocess
 import tempfile
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
+
+from geonamescache import GeonamesCache
 
 PACIFIC = ZoneInfo("America/Los_Angeles")
 START = date(2026, 11, 18)
@@ -63,7 +65,8 @@ def read_visits(token, cutoff):
     field = {"fieldPath": "visited_at"}
     query = {
         "from": [{"collectionId": "homepage_pageviews"}],
-        "select": {"fields": [field, {"fieldPath": "latitude"}, {"fieldPath": "longitude"}]},
+        "select": {"fields": [{"fieldPath": name} for name in
+                              ("visited_at", "latitude", "longitude", "country", "region")]},
         "where": {"fieldFilter": {"field": field, "op": "LESS_THAN",
                                   "value": {"timestampValue": end}}},
         "orderBy": [{"field": f, "direction": "ASCENDING"}
@@ -84,7 +87,9 @@ def read_visits(token, cutoff):
                 raise ValueError("Duplicate document in pageview query")
             seen.add(doc["name"])
             fields = doc["fields"]
-            yield fields["visited_at"]["timestampValue"], location(fields)
+            codes = tuple(fields.get(k, {}).get("stringValue", "").upper()
+                          for k in ("country", "region"))
+            yield fields["visited_at"]["timestampValue"], location(fields), codes
         if len(docs) < BATCH:
             return
         query["startAt"] = {"before": False, "values": [
@@ -107,25 +112,67 @@ def location(fields):
     return tuple(coords) if any(coords) else None
 
 
+def place_labels(groups):
+    """Match rounded points locally. Only names from GeoNames enter the feed."""
+    geo = GeonamesCache()
+    countries = geo.get_countries()
+    states = geo.get_us_states()
+    cities = defaultdict(list)
+    for city in geo.get_cities().values():
+        cities[city["countrycode"]].append(city)
+    for (lat, lon), codes in groups:
+        (country, region), _ = codes.most_common(1)[0]
+        name = countries.get(country, {}).get("name", "Unknown location")
+        state = states.get(region) if country == "US" else None
+        if country in ("HK", "SG", "MO"):
+            yield name
+            continue
+        # Prefer a regional center within 10 km, otherwise the nearest
+        # city within 25 km. Never cross a known country or US state border.
+        nearby = []
+        for city in cities[country]:
+            if state and city["admin1code"] != region:
+                continue
+            dy = city["latitude"] - lat
+            dx = (city["longitude"] - lon + 180) % 360 - 180
+            distance = 111.2 * math.hypot(dy, dx * math.cos(math.radians(lat)))
+            if distance <= 25:
+                nearby.append((max(10, distance), -city["population"], city["name"]))
+        if nearby:
+            area = region if state else name
+            yield f"{min(nearby)[2]} area, {area}"
+        else:
+            yield state["name"] + ", US" if state else name
+
+
 def render_map(private, locations):
-    # Keep per-location counts out of the public feed. Only the transparent
-    # marker image and its total leave the temporary directory.
+    # Publish the same grouped counts used for the image, with pixel positions
+    # from the actual graphics device. No event times or raw coordinates.
     if not locations:
         raise ValueError("No usable locations in the visit history")
-    source, image = private / "points.csv", private / "markers.png"
+    source, image, pixels = private / "points.csv", private / "markers.png", private / "pixels.csv"
+    groups = sorted(locations.items(), key=lambda g: (-g[1].total(), g[0]))
     with source.open("w", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(("lat", "lon", "visits"))
-        for (lat, lon), n in locations.most_common():
-            writer.writerow((lat, lon, n))
+        for (lat, lon), codes in groups:
+            writer.writerow((lat, lon, codes.total()))
     subprocess.run(["Rscript", "--vanilla", Path(__file__).with_name("map.R"),
-                    source, image], check=True)
+                    source, image, pixels], check=True)
     png = image.read_bytes()
     if (len(png) < 33 or not png.startswith(b"\x89PNG\r\n\x1a\n")
             or struct.unpack_from(">II", png, 16) != (2048, 858)
             or not png.endswith(b"IEND\xaeB`\x82")):
         raise ValueError("Invalid map image")
-    return {"mapped": sum(locations.values()), "png": base64.b64encode(png).decode("ascii")}
+    points = []
+    with pixels.open() as stream:
+        for row, label, (_, codes) in zip(csv.DictReader(stream), place_labels(groups), groups, strict=True):
+            x, y, r = (float(row[key]) for key in ("x", "y", "r"))
+            if not (0 <= x <= 2048 and 0 <= y <= 858 and 0 < r <= 52 and label):
+                raise ValueError("Invalid map marker")
+            points.append(dict(x=x, y=y, r=r, label=label, visits=codes.total()))
+    return {"mapped": sum(p["visits"] for p in points), "points": points,
+            "png": base64.b64encode(png).decode("ascii")}
 
 
 def validate(data, counts, stop):
@@ -158,21 +205,21 @@ def main():
                              "--account", args.account], capture_output=True, check=True,
                             text=True, timeout=60).stdout.strip() if args.account else cloud_token())
     counts = Counter()
-    locations = Counter()
+    locations = defaultdict(Counter)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as private:
         source = Path(private) / "times.csv"
         with source.open("w", newline="") as f:
             writer = csv.writer(f)
             writer.writerow(["visited_at"])
-            for stamp, point in read_visits(token, cutoff):
+            for stamp, point, codes in read_visits(token, cutoff):
                 instant = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
                 day = instant.astimezone(PACIFIC).date()
                 if not START <= day < stop:
                     raise ValueError("Pageview outside observation window")
                 counts[day] += 1
                 if point is not None:
-                    locations[point] += 1
+                    locations[point][codes] += 1
                 writer.writerow([stamp])
         if not counts or min(counts) != START:
             raise ValueError("Missing launch history")

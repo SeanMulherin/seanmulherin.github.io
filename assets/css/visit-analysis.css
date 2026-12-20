@@ -84,7 +84,8 @@
     text-anchor: middle;
 }
 
-.visits-plot input {
+.visits-plot input,
+.visits-map input {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -94,12 +95,14 @@
     pointer-events: none;
 }
 
-.visits-plot:focus-within {
+.visits-plot:focus-within,
+.visits-map:focus-within {
     outline: 2px solid var(--observed);
     outline-offset: 3px;
 }
 
-.visits-tip {
+.visits-tip,
+.visits-map-tip {
     position: absolute;
     max-width: 100%;
     padding: .5rem .75rem;
@@ -136,6 +139,7 @@
 .visits-map {
     position: relative;
     margin-top: clamp(1.25rem, 3vw, 2rem);
+    -webkit-tap-highlight-color: transparent;
 }
 
 .visits-map img {
@@ -147,6 +151,27 @@
 #visits-markers {
     position: absolute;
     inset: 0;
+}
+
+.visits-map-ring {
+    position: absolute;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px white, 0 0 0 3px var(--observed);
+    pointer-events: none;
+}
+
+.visits-map-tip {
+    width: max-content;
+    box-sizing: border-box;
+    text-align: center;
+    line-height: 1.4;
+    box-shadow: 0 2px 8px #15293a30;
+}
+
+.visits-map-tip::first-line {
+    font-weight: 600;
 }
 
 #visit-analysis small {

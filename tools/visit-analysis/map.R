@@ -1,9 +1,9 @@
 #!/usr/bin/env Rscript
 # Rebuild the background only when changing the projection or styling:
 # Rscript --vanilla tools/visit-analysis/map.R --basemap assets/data/visit-world.png
-# Daily refresh: Rscript --vanilla tools/visit-analysis/map.R GROUPS.csv OVERLAY.png
+# Daily refresh: Rscript --vanilla tools/visit-analysis/map.R GROUPS.csv OVERLAY.png PIXELS.csv
 args <- commandArgs(trailingOnly = TRUE)
-if (length(args) != 2L) stop("Expected --basemap or GROUPS.csv followed by OUTPUT.png")
+if (!length(args) %in% 2:3) stop("Expected INPUT OUTPUT.png [PIXELS.csv]")
 Sys.umask("0077")
 script <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])
 parallels <- file.path(dirname(normalizePath(script)), "robinson.csv")
@@ -35,7 +35,8 @@ markers <- function(path) {
     if (!all(vapply(d, is.numeric, logical(1))) ||
         any(!is.finite(as.matrix(d))) || any(abs(d$lat) > 90 | abs(d$lon) > 180) ||
         any(d$visits < 1 | d$visits != floor(d$visits))) stop("Invalid map groups")
-    d <- d[order(-d$visits), ]
+    # Keep the input order for matching labels. Draw larger circles first.
+    draw <- order(-d$visits)
     # Robinson parallels are horizontal and equally spaced in longitude.
     # Interpolation of the fixed outline stays within 0.001 pixel of PROJ.
     edge <- read.csv(parallels)
@@ -46,8 +47,14 @@ markers <- function(path) {
     radius <- .11 * sqrt(d$visits) * min(1, sqrt(60 / max(d$visits)))
     # The preview crops the polar caps. Keep exceptional points on the frame.
     p[, 2] <- pmin(7.9, pmax(-6.45, p[, 2]))
-    symbols(p, circles = radius, inches = FALSE, add = TRUE, fg = "white",
+    symbols(p[draw, , drop = FALSE], circles = radius[draw], inches = FALSE, add = TRUE, fg = "white",
             bg = adjustcolor("#CA471C", .84), lwd = 1.1)
+    if (length(args) == 3L) {
+        pixels <- data.frame(x = round(grconvertX(p[,1], "user", "device"), 1),
+                             y = round(grconvertY(p[,2], "user", "device"), 1),
+                             r = round(radius * dev.size("px")[1] / diff(par("usr")[1:2]), 1))
+        write.csv(pixels, args[3], row.names = FALSE)
+    }
 }
 
 base <- args[1] == "--basemap"
