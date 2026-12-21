@@ -107,8 +107,8 @@
                 </div>
                 <figcaption>
                     <p>
-                        I model homepage pageviews using a continuous-time, non-stationary, self-exciting Hawkes process.
-                        The log-background intensity is modeled using penalized cubic B-splines.
+                        Here is a model of homepage visits using a continuous-time non-stationary Hawkes process.
+                        The log-exogenous intensity is modeled using penalized cubic B-splines.
                         Each event contributes an exponentially decaying excitation, where
                         <math><mi>η</mi></math> denotes the branching ratio and <math><mi>β</mi></math> the decay rate.
                     </p>
@@ -140,8 +140,7 @@
                     </div>
                     <p>
                         The fitted daily counts are obtained by integrating the estimated conditional intensity over each day’s
-                        observation interval. These compensator increments incorporate the observed event history, including
-                        earlier events within the same day. Shading represents pointwise 95% confidence intervals obtained
+                        observation interval. Pointwise 95% confidence intervals are obtained
                         from 2,000 parametric bootstrap refits with the smoothing penalty held fixed.
                     </p>
                 </figcaption>
