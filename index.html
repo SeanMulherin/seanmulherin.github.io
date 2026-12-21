@@ -87,16 +87,14 @@
                 </div>
                 <figcaption>
                     <p>
-                        I model the timing of homepage visits with a continuous-time non-stationary Hawkes process.
-                        A penalized cubic B-spline models the logarithm of the time-varying background rate
-                        <math><mi>μ</mi><mo>(</mo><mi>t</mi><mo>)</mo></math>.
-                        Each pageview at time <math><msub><mi>t</mi><mi>i</mi></msub></math> raises the fitted intensity by
-                        <math><mover><mi>η</mi><mo>^</mo></mover><mover><mi>β</mi><mo>^</mo></mover></math>.
-                        That increase decays exponentially at rate <math><mover><mi>β</mi><mo>^</mo></mover></math>.
+                        I model homepage pageviews using a continuous-time, non-stationary, self-exciting Hawkes process.
+                        The log-background intensity is modeled using penalized cubic B-splines.
+                        Each event contributes an exponentially decaying excitation, where
+                        <math><mi>η</mi></math> denotes the branching ratio and <math><mi>β</mi></math> the decay rate.
                     </p>
                     <div class="visits-equations">
-                        <math display="block" aria-label="The background rate mu of t equals the exponential of the sum from k equals one to eleven of theta hat sub k times B sub k of t.">
-                            <mi>μ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo>
+                        <math display="block" aria-label="The estimated background rate, mu hat of t, equals the exponential of the sum from k equals one to eleven of theta hat sub k times B sub k of t.">
+                            <mover><mi>μ</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo>
                             <mo>=</mo><mi>exp</mi>
                             <mrow>
                                 <mo>[</mo>
@@ -106,25 +104,25 @@
                                 <mo>]</mo>
                             </mrow>
                         </math>
-                        <math display="block" aria-label="The fitted conditional intensity at t equals mu of t plus the sum over earlier pageviews of eta hat times beta hat times the exponential of negative beta hat times the elapsed time since each visit.">
+                        <math display="block" aria-label="The fitted conditional intensity at t equals mu hat of t plus the sum over earlier pageviews of eta hat times beta hat times the exponential of negative beta hat times the elapsed time since each visit.">
                             <mover><mi>λ</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo>∣</mo><msub><mi>ℋ</mi><mi>t</mi></msub><mo stretchy="false">)</mo>
-                            <mo>=</mo><mi>μ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo>
+                            <mo>=</mo><mover><mi>μ</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo>
                             <munder><mo>∑</mo><mrow><msub><mi>t</mi><mi>i</mi></msub><mo>&lt;</mo><mi>t</mi></mrow></munder>
                             <mover><mi>η</mi><mo>^</mo></mover><mover><mi>β</mi><mo>^</mo></mover>
                             <msup><mi>e</mi><mrow><mo>−</mo><mover><mi>β</mi><mo>^</mo></mover><mo>(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mi>i</mi></msub><mo>)</mo></mrow></msup>
                         </math>
-                        <math display="block" aria-label="The fitted count on day d is the integral of the fitted conditional intensity from a sub d to b sub d.">
-                            <msub><mover><mi>N</mi><mo>^</mo></mover><mi>d</mi></msub><mo>=</mo>
+                        <math display="block" aria-label="The estimated compensator increment for day d, delta capital lambda hat sub d, equals the integral of the fitted conditional intensity from a sub d to b sub d.">
+                            <mo>Δ</mo><msub><mover><mi>Λ</mi><mo>^</mo></mover><mi>d</mi></msub><mo>=</mo>
                             <msubsup><mo>∫</mo><msub><mi>a</mi><mi>d</mi></msub><msub><mi>b</mi><mi>d</mi></msub></msubsup>
                             <mover><mi>λ</mi><mo>^</mo></mover><mo>(</mo><mi>t</mi><mo>∣</mo><msub><mi>ℋ</mi><mi>t</mi></msub><mo>)</mo>
                             <mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi>
                         </math>
                     </div>
                     <p>
-                        Each point on the orange line is the integral of the fitted intensity over the observed portion
-                        <math><mo>[</mo><msub><mi>a</mi><mi>d</mi></msub><mo>,</mo><msub><mi>b</mi><mi>d</mi></msub><mo>]</mo></math>
-                        of each day. The history <math><msub><mi>ℋ</mi><mi>t</mi></msub></math> includes visits earlier that same day,
-                        so the curve describes in-sample fit. Shading shows pointwise 95% confidence intervals for the fitted counts.
+                        The fitted daily counts are obtained by integrating the estimated conditional intensity over each day’s
+                        observation interval. These compensator increments incorporate the observed event history, including
+                        earlier events within the same day. Shading represents pointwise 95% confidence intervals obtained
+                        from 2,000 parametric bootstrap refits with the smoothing penalty held fixed.
                     </p>
                 </figcaption>
             </figure>
