@@ -74,13 +74,11 @@
         },
         {
           id: "ucla-research-teaching",
-          title: "Researcher & Teaching Assistant",
-          shortTitle: "Research & Teaching Assistant",
-          organization: "UCLA Statistics & Data Science",
-          shortOrganization: "UCLA Statistics",
-          compact: ["Research & Teaching", "UCLA"],
+          title: "Grad Student Researcher & Teaching Assistant",
+          organization: "UCLA",
+          compact: ["Grad Student Researcher & Teaching Assistant", "UCLA"],
           start: "2023-09",
-          description: "I teach and mentor students in statistics and computing and use text analysis to study feedback from teacher professional development."
+          description: "I serve as a teaching assistant for undergraduate and graduate statistics courses. As a graduate student researcher, I analyze teacher and student survey responses from the IDS curriculum using vector embeddings and factor analysis."
         }
       ]
     },
