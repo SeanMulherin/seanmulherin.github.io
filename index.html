@@ -157,7 +157,21 @@
                     <div><dt>Pairwise comparisons</dt><dd id="dispersion-pairs"></dd></div>
                     <div><dt>Mean pairwise distance</dt><dd id="dispersion-distance"></dd></div>
                 </dl>
-                <p>Each pair of mapped pageviews counts once. The great-circle distance is zero for pairs at the same approximate location.</p>
+                <div class="visits-equations">
+                    <math display="block" aria-label="Mean pairwise distance equals two divided by n times n minus one, multiplied by the sum of great-circle distances between locations x i and x j for all i less than j among n mapped pageviews.">
+                        <mi mathvariant="normal">MPD</mi><mo>=</mo>
+                        <mfrac>
+                            <mn>2</mn>
+                            <mrow><mi>n</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow>
+                        </mfrac>
+                        <munder>
+                            <mo>∑</mo>
+                            <mrow><mn>1</mn><mo>≤</mo><mi>i</mi><mo>&lt;</mo><mi>j</mi><mo>≤</mo><mi>n</mi></mrow>
+                        </munder>
+                        <mi>d</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo>
+                        <msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false">)</mo>
+                    </math>
+                </div>
             </section>
         </section>
     </main>
