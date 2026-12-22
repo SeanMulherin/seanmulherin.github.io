@@ -109,23 +109,21 @@ def location(fields):
 
 
 def spatial_dispersion(locations):
-    """Mean great-circle separation over unordered pairs of mapped pageviews."""
-    mapped = sum(locations.values())
-    pairs = mapped * (mapped - 1) // 2
+    """Mean great-circle separation over unordered pairs of distinct locations."""
     earth_radius_km = 6371.0088
-    points = [(math.radians(lat), math.radians(lon), n)
-              for (lat, lon), n in locations.items()]
+    # Each rounded coordinate pair enters once, regardless of visit count.
+    points = [(math.radians(lat), math.radians(lon)) for lat, lon in locations]
+    pairs = math.comb(len(points), 2)
 
-    def weighted_distance(a, b):
-        lat1, lon1, n1 = a
-        lat2, lon2, n2 = b
+    def great_circle_distance(a, b):
+        lat1, lon1 = a
+        lat2, lon2 = b
         h = (math.sin((lat2 - lat1) / 2) ** 2
              + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2)
         angle = 2 * math.atan2(math.sqrt(h), math.sqrt(max(0, 1 - h)))
-        return n1 * n2 * earth_radius_km * angle
+        return earth_radius_km * angle
 
-    # Identical locations contribute zero distance but still count in the denominator.
-    total = math.fsum(weighted_distance(a, b) for a, b in combinations(points, 2))
+    total = math.fsum(great_circle_distance(a, b) for a, b in combinations(points, 2))
     return {"locations": len(points), "pairs": pairs,
             "meanKm": round(total / pairs, 3) if pairs else None}
 

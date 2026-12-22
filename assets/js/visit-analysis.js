@@ -16,7 +16,7 @@
             !Number.isInteger(data.map?.mapped) || data.map.mapped < 1 || data.map.mapped > data.count ||
             !Number.isInteger(dispersion?.locations) || dispersion.locations < 1 ||
             dispersion.locations > data.map.mapped ||
-            dispersion.pairs !== data.map.mapped * (data.map.mapped - 1) / 2 ||
+            dispersion.pairs !== dispersion.locations * (dispersion.locations - 1) / 2 ||
             (dispersion.pairs > 0 && (!Number.isFinite(dispersion.meanKm) || dispersion.meanKm < 0)) ||
             !Array.isArray(data.map.legend) || !data.map.legend.length ||
             !data.map.legend.every(item => Number.isInteger(item.visits) && item.visits > 0 &&

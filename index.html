@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="assets/css/visit-analysis.css?v=8">
     <script defer src="assets/js/homepage-pageview.js"></script>
     <script defer src="assets/js/career-timeline.js?v=6"></script>
-    <script defer src="assets/js/visit-analysis.js?v=6"></script>
+    <script defer src="assets/js/visit-analysis.js?v=7"></script>
 </head>
 <body class="homepage">
     <header class="site-header">
@@ -153,12 +153,12 @@
             <section class="visits-dispersion" aria-labelledby="dispersion-title" hidden>
                 <h3 id="dispersion-title">Spatial Dispersion</h3>
                 <dl>
-                    <div><dt>Distinct geographic locations</dt><dd id="dispersion-locations"></dd></div>
+                    <div><dt>Distinct locations (<i>n</i>)</dt><dd id="dispersion-locations"></dd></div>
                     <div><dt>Pairwise comparisons</dt><dd id="dispersion-pairs"></dd></div>
                     <div><dt>Mean pairwise distance (MPD)</dt><dd id="dispersion-distance"></dd></div>
                 </dl>
                 <div class="visits-equations">
-                    <math display="block" aria-label="Mean pairwise distance equals two divided by n times n minus one, multiplied by the sum of great-circle distances between locations x i and x j for all i less than j among n mapped pageviews.">
+                    <math display="block" aria-label="Mean pairwise distance equals two divided by n times n minus one, multiplied by the sum of great-circle distances between locations x i and x j for all i less than j among n distinct geographic locations.">
                         <mi mathvariant="normal">MPD</mi><mo>=</mo>
                         <mfrac>
                             <mn>2</mn>
