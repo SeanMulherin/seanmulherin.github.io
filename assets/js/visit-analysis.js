@@ -10,9 +10,14 @@
         if (!response.ok) throw new Error('Analysis unavailable');
         const data = await response.json();
         const rows = data.history;
+        const dispersion = data.map?.dispersion;
         if (data.model !== 'spline-hawkes-v1' ||
             !Array.isArray(rows) || rows.length < 2 || !Number.isFinite(data.rmse) ||
             !Number.isInteger(data.map?.mapped) || data.map.mapped < 1 || data.map.mapped > data.count ||
+            !Number.isInteger(dispersion?.locations) || dispersion.locations < 1 ||
+            dispersion.locations > data.map.mapped ||
+            dispersion.pairs !== data.map.mapped * (data.map.mapped - 1) / 2 ||
+            (dispersion.pairs > 0 && (!Number.isFinite(dispersion.meanKm) || dispersion.meanKm < 0)) ||
             !Array.isArray(data.map.legend) || !data.map.legend.length ||
             !data.map.legend.every(item => Number.isInteger(item.visits) && item.visits > 0 &&
                 Number.isFinite(item.diameter) && item.diameter > 0) ||
@@ -65,8 +70,14 @@
         entry.append(dot, visits.toLocaleString('en-US'));
         legend.append(entry);
     }
+    const summary = root.querySelector('.visits-dispersion');
+    const { locations, pairs, meanKm } = data.map.dispersion;
+    const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+    summary.querySelector('#dispersion-locations').textContent = whole.format(locations);
+    summary.querySelector('#dispersion-pairs').textContent = whole.format(pairs);
+    summary.querySelector('#dispersion-distance').textContent = pairs ? whole.format(meanKm) + ' km' : '—';
     Promise.all([...map.querySelectorAll('img')].map(image => image.decode()))
-        .then(() => { map.hidden = false; })
+        .then(() => { map.hidden = summary.hidden = false; })
         .catch(() => { map.hidden = true; });
 
     const peak = rows.reduce((p, row, i) => row.actual > rows[p].actual ? i : p, 0);

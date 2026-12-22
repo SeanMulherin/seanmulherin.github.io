@@ -176,7 +176,56 @@
     background: rgb(202 71 28 / 84%);
 }
 
+.visits-dispersion {
+    margin: 1.5rem 0 0;
+    border-top: 1px solid var(--homepage-rule);
+    padding: 1.25rem 0 0;
+}
+
+#dispersion-title {
+    margin: 0;
+    color: var(--homepage-ink);
+    font: normal clamp(1.4rem, 2.5vw, 1.75rem)/1.2 Georgia, serif;
+}
+
+.visits-dispersion dl {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .5rem 1rem;
+    margin: 1rem 0;
+}
+
+.visits-dispersion dt {
+    color: var(--homepage-muted);
+    font-size: .925rem;
+}
+
+.visits-dispersion dd {
+    margin: .15rem 0 0;
+    font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+    line-height: 1.25;
+    font-weight: 600;
+    color: var(--observed);
+    white-space: nowrap;
+}
+
 @media (max-width: 650px) {
+    .visits-dispersion dl {
+        grid-template-columns: 1fr;
+    }
+
+    .visits-dispersion dl div {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: .5rem;
+    }
+
+    .visits-dispersion dd {
+        margin: 0;
+        font-size: 1.1rem;
+    }
+
     .visits-key {
         gap: .2rem .8rem;
     }

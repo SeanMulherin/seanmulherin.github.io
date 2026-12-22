@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 from collections import Counter
 from datetime import date, datetime, time, timedelta, timezone
+from itertools import combinations
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -107,8 +108,30 @@ def location(fields):
     return tuple(coords) if any(coords) else None
 
 
+def spatial_dispersion(locations):
+    """Mean great-circle separation over unordered pairs of mapped pageviews."""
+    mapped = sum(locations.values())
+    pairs = mapped * (mapped - 1) // 2
+    earth_radius_km = 6371.0088
+    points = [(math.radians(lat), math.radians(lon), n)
+              for (lat, lon), n in locations.items()]
+
+    def weighted_distance(a, b):
+        lat1, lon1, n1 = a
+        lat2, lon2, n2 = b
+        h = (math.sin((lat2 - lat1) / 2) ** 2
+             + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2)
+        angle = 2 * math.atan2(math.sqrt(h), math.sqrt(max(0, 1 - h)))
+        return n1 * n2 * earth_radius_km * angle
+
+    # Identical locations contribute zero distance but still count in the denominator.
+    total = math.fsum(weighted_distance(a, b) for a, b in combinations(points, 2))
+    return {"locations": len(points), "pairs": pairs,
+            "meanKm": round(total / pairs, 3) if pairs else None}
+
+
 def render_map(private, locations):
-    # Publish only the marker image, its total and the size key.
+    # Publish the marker image and aggregates only. Keep coordinates private.
     if not locations:
         raise ValueError("No usable locations in the visit history")
     source, image = private / "points.csv", private / "markers.png"
@@ -131,6 +154,7 @@ def render_map(private, locations):
             or not png.endswith(b"IEND\xaeB`\x82")):
         raise ValueError("Invalid map image")
     return {"mapped": sum(locations.values()), "legend": legend,
+            "dispersion": spatial_dispersion(locations),
             "png": base64.b64encode(png).decode("ascii")}
 
 
