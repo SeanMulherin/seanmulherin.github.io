@@ -1,15 +1,41 @@
 <!DOCTYPE HTML>
-<!--
-	idk
--->
-<html>
+<html lang="en">
 	<head>
-		<title>Breast Cancer Detection</title>
+		<title>A Classification Analysis on Breast Cancer</title>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 				<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="assets/css/main.css" />
 		<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
+	<style>
+			#main > .inner { max-width: 54rem; margin: 0 auto; padding-top: 2.5rem; }
+			#main h1 { text-wrap: balance; }
+			#main .image.main { margin-bottom: 1.5rem; }
+			#main h2 { margin: 2.4rem 0 1rem; }
+			#main p { margin-bottom: 1.35rem; }
+			#main pre code { background: #33475b; color: white; }
+			#main .table-wrapper { margin: 0 0 1.5rem; }
+			#main table { font-variant-numeric: tabular-nums; margin: 0; }
+			#main caption { font-weight: bold; text-align: left; padding-bottom: .8em; }
+			#main th, #main td { vertical-align: middle; padding: .55em .65em; text-align: right; }
+			#main tr > :first-child { text-align: left; }
+			#main tbody th { font-size: 1em; font-weight: 600; }
+			#main details { border-top: 1px solid #d6d6d6; margin: 0 0 1.25rem; }
+			#main summary { padding: .9rem 0; font-weight: bold; cursor: pointer; color: #913052; }
+			#main .details-table { min-width: 42rem; }
+			#main .matrix { max-width: 34rem; margin: 1.5rem auto; }
+			#main .matrix td { font-size: 1.1em; font-weight: bold; }
+			#main .miss { background: #fbe7ef; color: #872044; }
+			#main .data-links { display: flex; flex-wrap: wrap; gap: .5rem 1.35rem; }
+			@media (max-width: 736px) {
+				#main { padding-inline: 1.1rem; }
+				#main h1 { font-size: 1.75em; }
+				#main h2 { font-size: 1em; letter-spacing: .18em; }
+				#main th, #main td { padding: .5em .35em; }
+				#main blockquote { padding-left: 1em; }
+				#main .details-table th:first-child { position: sticky; left: 0; background: white; }
+			}
+		</style>
 	</head>
 	<body class="is-preload">
 		<!-- ====== CUSTOM SITE HEADER / NAVBAR ====== -->
@@ -27,154 +53,200 @@
                 <li><a href="resume.html">CV</a></li>
       </ul>
     </nav>
-    
+
   </div>
 </header>
-<br><hr/>
-<!-- ====== END CUSTOM SITE HEADER / NAVBAR ====== -->
 
-				<!-- Main -->
-					<div id="main">
-						<div class="inner">
-							<h1>A Classification Analysis on Breast Cancer</h1>
-							<span class="image main"><a href="https://www.emro.who.int/fr/noncommunicable-diseases/campaigns/breast-cancer-awareness-month-2022.html" target="_blank"><img src="Breast Cancer/c.jpg" alt="" /></a></span>
-							<h4>September 27, 2023</h4>
-							<p>     It's nearly breast cancer awareness month. According to the <a href="https://www.who.int/news-room/fact-sheets/detail/breast-cancer" target="_blank">World Health Organization (WHO)</a>, breast cancer is the "world's most prevalent cancer," 
-								affecting a cumulative 7.8 million people worldwide as of 2020. As you'll see in today's analysis, we are able to detect the malignancy of breast cancer tumors with a high degree
-								of accuracy. Early detection is one of the best ways to increase survival rate, so don't wait and go see a doctor for a <a href="https://www.cdc.gov/cancer/breast/basic_info/screening.htm#:~:text=if%20you%20qualify.-,Mammogram,of%20dying%20from%20breast%20cancer." target="_blank">breast cancer screening test!</a>
-							</p>
-							<p>
-								Okay so we're back in action, this time with a classification project. My innagural project was a regression analysis on Ethereum, during which I compared many
-								different models and used a validation-set approach to identify the best performing model. Today's project will be very similar in that I will be fitting many different
-								classification models to the training data, assessing their performances using the testing data, and choosing the most accurate model with which we will classify
-								tumors as either malignant or benign.
-							</p>
-							<p>The data set we'll be using is generously provided by the <a href="https://www.medicine.wisc.edu/hematology-oncology/breast-cancer-clinical-research" target="_blank">University of Wisconsin's Clinical Science Center.</a>
-								Now, this data set includes 30 different recorded metrics on 569 participants. That's a lot of variables and not a lot of samples! It's like bringing goodey bags to a buffet -
-								sure It'll work fine, but I'd prefer a duffle bag. At any rate, let's start shoveling food in. 
-							</p>
-							<p>	
-								So my first step was to take a look at the raw data and see which variables, if any, are expendable. Without getting into too much detail,
-								about a third of the variables were redundant and non-essential. All predictor variables kept describe the average of various characteristics of a cell nucleus 
-								within a breast cancer tumor. Characteristics such as: radius, texture, perimeter, area, smoothness, compactness, concavity, symmetry, and fractal dimension. All variables discarded 
-								describe either the estimated standard error or the minimum value of the aforementioned qualities. The response variable describes patients' diagnoses, with each diagnosis taking on 
-								one of two possible values - benign or malignant. 
-							</p>
-							<p>
-								As you'll see shortly, I fit a slew of popular classification models. Since the response variable is binary, I expected the logistic regression model to outperform
-								all the others becuase it is well-regarded as the most robust and powerful model to use for such an analysis. Becuase we have 9 predictors, it would make sense for the 
-								best model to be one that reduces dimensionality and penalizes complexity; thus, linear classification, logistic classification, and support vector machines should perform well. Let's begin!
-							</p>
-							<p> First, we perform a 70/30 split in the full data set to obtain our train/test sets: 70% of the data will be used to train our models, 30% will be used to test our models.</p>
-							<pre>
-								<code style="background-color:#33475b;color:white">
-####### Partition Data #######
-set.seed(1)
-train <- createDataPartition(y = Breast$diagnosis, p = 0.7, list = F) #generates a vector of random row indices
-test <- -train
-validation <- Breast[test, "diagnosis"]
-								</code>	
-							</pre>
-							
-							<p> Next, we fit various models to the training data, ask these models to predict values, then compare the predicted values with our actual known values (which are held in the test set.)
-								This comparison is quantified as a model's error rate: the proportion of misclassified predictions. I name the error rates for each model: err1, err2, err3, and so on. 
-							</p>
-							
+<main id="main">
+	<article class="inner">
+		<h1>A Classification Analysis on Breast Cancer</h1>
+		<span class="image main"><img src="Breast%20Cancer/c.jpg" alt="Breast cancer awareness campaign encouraging early treatment and prompt medical attention for breast changes."></span>
+		<h4>September 27, 2023 &middot; Updated December 2026</h4>
+		<p>I first sat down to write this article a few days before Breast Cancer Awareness Month. According to the <a href="https://apps.who.int/gb/ebwha/pdf_files/EB154/B154_7-en.pdf#page=3">World Health Organization</a>, 7.8 million women worldwide who had received a breast cancer diagnosis in the preceding five years were alive at the end of 2020.</p>
+		<p>Okay, so we're back in action, this time with a classification project. My inaugural project was a <a href="modelingEth.html">regression analysis on Ethereum</a>, during which I compared a slew of different models. Today, instead of asking what the price of ether will be, I'm going to ask a question with two possible answers. Given some measurements of cells taken from a breast mass, can we classify the mass as benign or malignant?</p>
 
-							<pre>
-								<code style="background-color:#33475b;color:white">
-####### Logistic Regression #######
-logreg <- glm(diagnosis ~ ., data = Breast, subset = train, family = "binomial")
-logreg.pred <- predict(logreg, Breast[test, ] , type = "response")
-logreg.pred <- ifelse(logreg.pred >= 0.5, "M", "B")
-err1 <- mean(logreg.pred != validation)
-									
-####### Linear Discriminant Analysis ####### 
-lda <- lda(diagnosis ~., data = Breast, subset = train)
-lda.pred <- predict(lda, Breast[test, ])
-err2 <- mean(lda.pred$class != validation)
-									
-####### Quadratic Discriminant Analysis #######
-qda <- qda(diagnosis ~., data = Breast, subset = train)
-qda.pred <- predict(qda, Breast[test, ])
-err3 <- mean(qda.pred$class != validation)
-									
-####### Naive Bayes #######
-nb <- naiveBayes(diagnosis ~ ., data = Breast, subset = train)
-nb.pred <- predict(nb, Breast[test, ])
-err4 <- mean(nb.pred != validation)
-									
-####### KNN #######
-train.Matrix <- cbind(radius_mean, texture_mean, perimeter_mean, area_mean, smoothness_mean, compactness_mean, concavity_mean, concave_points_mean, symmetry_mean, fractal_dimension_mean)[train, ]
-test.Matrix <- cbind(radius_mean, texture_mean, perimeter_mean, area_mean, smoothness_mean, compactness_mean, concavity_mean, concave_points_mean, symmetry_mean, fractal_dimension_mean)[test, ]
-knn.pred <- knn(train.Matrix, test.Matrix, Breast[train, "diagnosis"], k=1)
-err5 <- mean(knn.pred != validation)
+		<h2>What's in the data?</h2>
+		<p>Today's data set comes from researchers at the University of Wisconsin. The <a href="https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic">Wisconsin Diagnostic Breast Cancer data set</a> contains 569 cases. Of those, 357 were benign (B) and 212 were malignant (M). For each case, the researchers measured characteristics of cell nuclei in a digitized image of a fine-needle aspirate, a sample taken from the mass with a thin needle.</p>
+		<p>Now, this data set includes 30 predictors for each of our 569 cases. That's a lot of variables to try to wrap your head around at once! It's like bringing goodie bags to a buffet. Sure, it'll work fine, but I'd prefer a duffel bag. At any rate, let's start shoveling food in.</p>
+		<p>Here's where those 30 variables come from. The researchers looked at 10 characteristics of the nuclei. They measured radius, texture, perimeter, area, smoothness, compactness, concavity, the number of concave points, symmetry and fractal dimension. For each characteristic they recorded the mean, the standard error and what they called the <a href="https://archive.ics.uci.edu/ml/machine-learning-databases/breast-cancer-wisconsin/wdbc.names">“worst” value</a>.</p>
+		<p>Let's take radius, for example. Suppose the three largest radii in an image were 17, 18 and 22. What would the “worst” radius be? If you said 22, I'd have been right there with you. It's actually the average of those three values, or <strong>19</strong>.</p>
+		<p>In the first version of this article, I kept the 10 means and threw out the other 20 variables. That's two-thirds of my predictors! Before I go calling any of them redundant, why don't we run the analysis both ways and see how much of a difference they make?</p>
 
-####### CART with 10-fold cv #######
-train.control <- trainControl(method = "cv", number = 10, savePredictions = T)
-cart <- train(diagnosis ~., data = Breast, subset = train, trControl = train.control, tuneLength=10, method = "rpart") #tuneLength controls regularization penalty, rpart invokes cart package, trControl invokes cv
-cart.pred <- predict(cart, Breast[test, ])
-err6 <- mean(cart.pred != validation)
-									
-####### Random Forest using CV #######
-rf1 <- train(diagnosis ~., data = Breast, subset = train, method = "rf", trControl = train.control, tuneLength = 2, preProcess = c("center", "scale")) #mtry represents the # of nodes (how complex your tree is)
-rf1.pred <- predict(rf1, Breast[test, ])
-err7 <- mean(rf1.pred != validation)
-					
-rf2 <- randomForest(diagnosis ~., data = Breast, subset = train) #uses the rf package instead of cv
-rf2.pred <- predict(rf2, Breast[test, ])
-err8 <- mean(rf2.pred != validation)
-									
-####### SVM #######
-svm <- svm(diagnosis ~., data = Breast, subset = train)
-svm.pred <- predict(svm, Breast[test, ])
-err9 <- mean(svm.pred != validation)
-								</code>
-							</pre>
-							
-							<p>Now we look at all the error rates and sort them in ascending order so the best model comes out on top.</p>
-							<pre>
-								<code style="background-color:#33475b;color:white">
-################### Summarize Error Rates ################
-model.errors <- data.frame(Model = c("Logistic", "LDA", "QDA", "Naive Bayes", "KNN", "Decision Tree", "Random Forest 1", "Random Forest 2", "SVM"),
-			Error = c(err1, err2, err3, err4, err5, err6, err7, err8, err9)) %>% mutate(Error = round(Error, 4)) %>% arrange(Error)
-grid.table(models)
-								</code>
-							</pre>
-							<center><img src="Breast Cancer/model_errors.png" height="280" width="240"  alt="" /></center>
-							<p><br>We have a tie between our Linear Discriminant Analysis (LDA) and Support Vector Machine (SVM), both having error rates of
-								2.94%. In other words, these two models correctly predict whether a breast cancer tumor is either malignant or benign 97.06% of the time (on the training data subset.)
-								The logistic regression model comes in at 3rd place with an error rate of 4.12%, and I get served yet another humble pie. Although, in my defense, I did expect that the simpler 
-								linear models would perform best which is indeed the case.
-							</p>
+		<h2>Let's fit some models!</h2>
+		<p>My money was originally on logistic regression. With a binary response, logistic regression is a perfectly reasonable place to start. Of course, that tells us very little about where it'll finish.</p>
+		<p>First, let's read in the <a href="Breast%20Cancer/Breast.csv" download>data</a>. I'll set aside the ID number and the diagnosis. We'll use the diagnosis as our response variable and leave the ID out altogether.</p>
+		<pre><code>Breast &lt;- read.csv("Breast.csv")
+y &lt;- factor(Breast$diagnosis, levels = c("B", "M"))
+X &lt;- as.matrix(Breast[, !names(Breast) %in% c("id", "diagnosis")])
+means &lt;- grep("_mean$", colnames(X))</code></pre>
+		<p>I fit each of the following nine models using just the 10 means and then again using all 30 measurements. That gives us 18 combinations to compare.</p>
+		<ol>
+			<li><strong>Ridge logistic regression.</strong> I added a ridge penalty this time around. When I reran my original model, R warned me that some of the predicted probabilities were practically 0 or 1. The penalty discourages extremely large coefficients.</li>
+			<li><strong>Linear discriminant analysis (LDA).</strong> Think of drawing a straight line to separate two groups when you have two predictors.</li>
+			<li><strong>Quadratic discriminant analysis (QDA).</strong> What if I let that line curve? QDA allows the two groups to have different covariance matrices.</li>
+			<li><strong>Naive Bayes.</strong> Within each diagnosis group, this model treats the predictors as independent. Now think about radius, perimeter and area. That's quite an assumption!</li>
+			<li><strong>K-nearest neighbors (KNN).</strong> I find the five closest training cases and let them vote. In the original analysis, I let just one neighbor do all the talking.</li>
+			<li><strong>Classification tree (CART).</strong> The tree works its way through a series of yes or no questions about the measurements.</li>
+			<li><strong>Random forest 1.</strong> I grow 500 trees. At each split I give the tree a random selection of predictors to choose from, three for the smaller data set and five for the larger one.</li>
+			<li><strong>Random forest 2.</strong> This time I let the tree choose from half of the predictors at each split, five or 15. In R, the argument controlling how many predictors get a shot at each split is called <code>mtry</code>.</li>
+			<li><strong>Support vector machine (SVM).</strong> I used a radial kernel, which allows for a nonlinear boundary between the two groups.</li>
+		</ol>
+		<p>Now imagine you're trying to find the five nearest neighbors. An area might differ by several hundred units while a measure of smoothness differs by a hundredth. You can see how area could dominate that distance calculation. I standardized each predictor using the mean and standard deviation of the training cases each time I fit a model. I used those same two numbers to transform the cases I set aside.</p>
+		<details>
+			<summary>Show me the R code for that step</summary>
+			<p>Here, <code>train</code> and <code>assess</code> are two separate sets of row numbers, and <code>p</code> is either 10 or 30. Here's the relevant portion of my model fitting function.</p>
+			<pre><code>cols &lt;- if (p == 10) means else seq_len(ncol(X))
+x &lt;- scale(X[train, cols])
+z &lt;- scale(X[assess, cols], center = attr(x, "scaled:center"),
+           scale = attr(x, "scaled:scale"))</code></pre>
+			<p>I fixed the ridge penalty at 0.01, the tree complexity parameter at 0.01 and the SVM cost at 1, with gamma equal to 1 divided by the number of predictors. I used a cutoff of 0.5 for probabilities and vote fractions. For the SVM I used the sign of the decision score.</p>
+		</details>
 
-							<p>The final thing to do is to fit the best models (LDA and SVM) on the entire data set instead of just the training subset and recalculate their error rates. 
-								Hopefully, one outperforms the other - ties are so anticlimactic don't you think?
-							</p>
+		<h2>Who gets to take the final exam?</h2>
+		<p>In 2023, I used a 70/30 split. My original table showed that LDA and SVM each misclassified 5 of the 170 cases I set aside. That's 97.06% accuracy on the <em>validation</em> cases. Ties are so anticlimactic, don't you think?</p>
+		<p>So, to break the tie, I fit both models on all 569 cases and asked them to classify those very same cases. See the problem? I'd just handed both models the answers to the final exam. To top it off, I switched the labels in my last table. The SVM made 22 errors (3.87%) and LDA made 35 (6.15%). Those numbers tell us how well the models fit the data they saw. So much for my tiebreaker! The original files didn't include the row assignments, and R's sampling method can change which cases you get with the same seed. This time I've specified the sampler and saved the fold assignments with the predictions.</p>
+		<p>Here's how I went about it this time. I divided the 569 cases into five groups, or <i>folds</i>, keeping the proportion of malignant cases about the same in each. Let's walk through the first round.</p>
+		<ol>
+			<li>I put 115 cases off to the side. Nobody gets to peek at those until we've picked a model.</li>
+			<li>I split the remaining 454 cases into five smaller folds. Each of our 18 combinations takes a turn predicting each smaller fold after training on the other four.</li>
+			<li>I pick the combination that made the fewest mistakes on those 454 cases. In the event of a tie, I favor fewer missed malignancies, then fewer predictors, then alphabetical order by model code.</li>
+			<li>Finally, I fit that combination on all 454 cases and see how it does on the 115 I set aside in step 1.</li>
+		</ol>
+		<p>Each of the five groups gets a turn sitting out. I shuffled the cases within each diagnosis group and repeated the whole process twice more. That's <a href="https://scikit-learn.org/stable/auto_examples/model_selection/plot_nested_cross_validation_iris.html">nested cross-validation</a>, with five inner folds, five outer folds and three repetitions.</p>
+		<p>For comparison, I also scored each of the 18 individual combinations on those same outer folds. Those scores let us compare the two sets of predictors side by side. I kept them out of the selection step.</p>
 
-							<pre>
-								<code style="background-color:#33475b;color:white">
-####### Final Model Predictions #######
-lda.final <- lda(diagnosis ~., Breast)
-svm.final <- svm(diagnosis ~., Breast)
-lda.final.err <- mean(predict(lda.final)$class != Breast$diagnosis)
-svm.final.err <- mean(predict(svm.final) != Breast$diagnosis)
-								</code>
-							</pre>
-							<center><img src="Breast Cancer/e.png" height="100" width="140"  alt="" /></center>
+		<h2>How'd we do?</h2>
+		<p>Remember those first 115 cases? On the other 454 cases, ridge logistic regression with all 30 predictors made 10 mistakes in the inner folds. The runner-up, the SVM with all 30 predictors, made 13. So ridge logistic regression got to take the first exam. Of the 72 benign masses, it classified all 72 correctly. Of the 43 malignant masses, it classified 42 correctly. So far, so good. Let's see how well that holds up over the next 14 rounds.</p>
+		<details>
+			<summary>Try that first exam in R</summary>
+			<p>Run the first code block at the top of the article and then run this one with the glmnet package installed. I've already picked the model using the inner folds, so here we're just checking its answers on the first 115 cases.</p>
+			<pre><code>RNGkind("Mersenne-Twister", "Inversion", "Rejection")
 
-							<p><br>As shown above, Linear Discriminant Analysis is the best performing model, with a final comprehensive error rate of 3.87%.
-								To wrap things up, I hope you are more convinced that breast cancer is a pressing issue, given its prevalence. I hope you agree that early detection
-								is imperative in the fight against this disease, given how confident we can be in the diagnosis. Finally, I hope you think statistics is even cooler
-								than you previously thought. Let's work together to spread the word! Enjoy the day.
-							</p>
+# Fold assignments are relative to the supplied labels. The two classes
+# are shuffled separately. All candidates share the same partitions.
+make_folds &lt;- function(labels, seed) {
+  set.seed(seed)
+  fold &lt;- integer(length(labels))
+  for (group in levels(labels)) {
+    i &lt;- which(labels == group)
+    fold[sample(i)] &lt;- rep(1:5, length.out = length(i))
+  }
+  fold
+}
 
-							<center><img src="Breast Cancer/d.jpeg" height="280" width="240"  alt="" /></center>
+outer &lt;- make_folds(y, 20230927)
+train &lt;- which(outer != 1)
+assess &lt;- which(outer == 1)
+x &lt;- scale(X[train, ])
+z &lt;- scale(X[assess, ], center = attr(x, "scaled:center"),
+           scale = attr(x, "scaled:scale"))
 
-						</div>
-					</div>
-
-				<!-- Footer -->
+fit &lt;- glmnet::glmnet(x, as.integer(y[train] == "M"),
+                      family = "binomial", alpha = 0,
+                      lambda = 0.01, standardize = FALSE)
+prob &lt;- as.numeric(predict(fit, z, type = "response"))
+pred &lt;- ifelse(prob &gt;= 0.5, "M", "B")
+table(Actual = y[assess], Predicted = pred)</code></pre>
+		</details>
+		<p>Across the 15 rounds, the inner folds selected ridge logistic regression 14 times and the radial SVM once. All 15 times, the selected model used all 30 predictors. Here's how those selections fared on the cases we set aside.</p>
+		<table class="matrix">
+			<caption>Predictions on the outer folds</caption>
+			<thead><tr><th scope="col">Actual diagnosis</th><th scope="col">Predicted benign</th><th scope="col">Predicted malignant</th></tr></thead>
+			<tbody>
+				<tr><th scope="row">Benign</th><td>1,063</td><td class="miss">8</td></tr>
+				<tr><th scope="row">Malignant</th><td class="miss">34</td><td>602</td></tr>
+			</tbody>
+		</table>
+		<p>Wait a minute. Didn't I just tell you we had 569 cases? Where'd the other 1,138 come from?</p>
+		<p>We made a prediction for each case three times, once per repetition. That gives us 569 &times; 3 = 1,707 predictions. We got 1,665 of them right, giving us an <strong>accuracy of 97.54%</strong>. Those 42 mistakes involved 20 distinct cases. Ten of those cases tripped us up all three times!</p>
+		<p>Now let's take a closer look at the 34 in the bottom left corner of the table. Each of those times, we called a malignant mass benign. You can see why I'd want to know a little more than just the overall accuracy.</p>
+		<ul>
+			<li><strong>Sensitivity.</strong> Of the 636 times we were looking at a malignant mass, how often did we catch it? 602 out of 636, or <strong>94.65%</strong>.</li>
+			<li><strong>Specificity.</strong> Of the 1,071 times we were looking at a benign mass, how often did we call it benign? 1,063 out of 1,071, or <strong>99.25%</strong>.</li>
+			<li><strong>Precision.</strong> Let's turn the first question around. Of the 610 times we called a mass malignant, how often were we right? 602 out of 610, or <strong>98.69%</strong>.</li>
+			<li><strong>ROC-AUC.</strong> Pick a malignant and a benign case at random from the same outer fold. How often does the model give the malignant case a higher score? Giving half credit for ties and averaging across the 15 folds, we get <strong>0.9955</strong>.</li>
+		</ul>
+		<h2>Did we need all 30 predictors?</h2>
+		<p>Let's go back to the buffet. How much better did we do with the duffel bag?</p>
+		<div class="table-wrapper"><table class="accuracy-table">
+			<caption>Accuracy on the outer folds</caption>
+			<thead><tr><th scope="col">Model</th><th scope="col">10 means</th><th scope="col">All 30</th></tr></thead>
+			<tbody>
+				<tr><th scope="row">Ridge logistic regression</th><td>93.73%</td><td>97.77%</td></tr>
+				<tr><th scope="row">Radial SVM</th><td>94.20%</td><td>97.42%</td></tr>
+				<tr><th scope="row">KNN</th><td>93.61%</td><td>96.60%</td></tr>
+				<tr><th scope="row">Random forest 2</th><td>94.49%</td><td>96.43%</td></tr>
+				<tr><th scope="row">Random forest 1</th><td>94.20%</td><td>96.02%</td></tr>
+				<tr><th scope="row">LDA</th><td>93.85%</td><td>95.55%</td></tr>
+				<tr><th scope="row">QDA</th><td>93.32%</td><td>95.31%</td></tr>
+				<tr><th scope="row">Naive Bayes</th><td>91.21%</td><td>93.26%</td></tr>
+				<tr><th scope="row">CART</th><td>91.10%</td><td>92.62%</td></tr>
+			</tbody>
+		</table></div>
+		<p>Would you look at that? All nine models were more accurate on these folds when I included the 20 variables I'd so casually discarded. I get served yet another slice of humble pie. In my defense, I did have my money on logistic regression, although I gave it a little help this time around with that ridge penalty.</p>
+		<p>Notice that 97.77% in the first row. That's what we got when we used ridge logistic regression with all 30 predictors every single time. The 97.54% from earlier tells us how well we did when we let the inner folds choose. We tried 18 combinations, so I'd be careful about assuming the one at the top of this table will finish first on a new data set.</p>
+		<p>And how about that SVM? With all 30 predictors, it made 28 false negative predictions compared with 31 for ridge logistic regression. On the other hand, it made 16 false positive predictions compared with seven for ridge logistic regression. Which mistake would you be more concerned about? That's a question I can't answer by sorting a column of error rates.</p>
+		<details>
+			<summary>Compare sensitivity, specificity, precision and ROC-AUC for all 18 combinations</summary>
+			<p>Each percentage uses all 1,707 predictions for that combination. ROC-AUC is the mean of the 15 outer fold values.</p>
+<div class="table-wrapper" tabindex="0" role="region" aria-label="10 mean measurements"><table class="details-table">
+			<caption>10 mean measurements</caption>
+			<thead><tr><th scope="col">Model</th><th scope="col">Sensitivity</th><th scope="col">Specificity</th><th scope="col">Precision</th><th scope="col">ROC-AUC</th></tr></thead>
+			<tbody>
+				<tr><th scope="row">Ridge logistic regression</th><td>88.05%</td><td>97.11%</td><td>94.75%</td><td>0.9857</td></tr>
+				<tr><th scope="row">Radial SVM</th><td>88.21%</td><td>97.76%</td><td>95.90%</td><td>0.9866</td></tr>
+				<tr><th scope="row">KNN</th><td>91.67%</td><td>94.77%</td><td>91.24%</td><td>0.9729</td></tr>
+				<tr><th scope="row">Random forest 2</th><td>92.45%</td><td>95.70%</td><td>92.74%</td><td>0.9824</td></tr>
+				<tr><th scope="row">Random forest 1</th><td>91.82%</td><td>95.61%</td><td>92.55%</td><td>0.9830</td></tr>
+				<tr><th scope="row">LDA</th><td>86.79%</td><td>98.04%</td><td>96.34%</td><td>0.9844</td></tr>
+				<tr><th scope="row">QDA</th><td>88.36%</td><td>96.27%</td><td>93.36%</td><td>0.9818</td></tr>
+				<tr><th scope="row">Naive Bayes</th><td>86.16%</td><td>94.21%</td><td>89.84%</td><td>0.9739</td></tr>
+				<tr><th scope="row">CART</th><td>89.62%</td><td>91.97%</td><td>86.89%</td><td>0.9309</td></tr>
+			</tbody>
+		</table></div>
+<div class="table-wrapper" tabindex="0" role="region" aria-label="All 30 measurements"><table class="details-table">
+			<caption>All 30 measurements</caption>
+			<thead><tr><th scope="col">Model</th><th scope="col">Sensitivity</th><th scope="col">Specificity</th><th scope="col">Precision</th><th scope="col">ROC-AUC</th></tr></thead>
+			<tbody>
+				<tr><th scope="row">Ridge logistic regression</th><td>95.13%</td><td>99.35%</td><td>98.86%</td><td>0.9956</td></tr>
+				<tr><th scope="row">Radial SVM</th><td>95.60%</td><td>98.51%</td><td>97.44%</td><td>0.9951</td></tr>
+				<tr><th scope="row">KNN</th><td>92.61%</td><td>98.97%</td><td>98.17%</td><td>0.9854</td></tr>
+				<tr><th scope="row">Random forest 2</th><td>94.65%</td><td>97.48%</td><td>95.71%</td><td>0.9904</td></tr>
+				<tr><th scope="row">Random forest 1</th><td>93.87%</td><td>97.29%</td><td>95.37%</td><td>0.9913</td></tr>
+				<tr><th scope="row">LDA</th><td>88.99%</td><td>99.44%</td><td>98.95%</td><td>0.9910</td></tr>
+				<tr><th scope="row">QDA</th><td>94.18%</td><td>95.99%</td><td>93.30%</td><td>0.9892</td></tr>
+				<tr><th scope="row">Naive Bayes</th><td>89.78%</td><td>95.33%</td><td>91.95%</td><td>0.9865</td></tr>
+				<tr><th scope="row">CART</th><td>91.19%</td><td>93.46%</td><td>89.23%</td><td>0.9406</td></tr>
+			</tbody>
+		</table></div>
+		</details>
+		<h2>Want to try it yourself?</h2>
+		<p>Save the R script and the data in the same folder, set that folder as your working directory in R and run the code below. You'll need these five packages installed. I used R 4.5.0 with MASS 7.3-65, glmnet 4.1-10, e1071 1.7-17, rpart 4.1.24 and randomForest 4.7-1.2.</p>
+		<div class="data-links">
+			<a href="Breast%20Cancer/Breast%20Cancer.R" download>R script</a>
+			<a href="Breast%20Cancer/Breast.csv" download>Data (CSV)</a>
+			<a href="Breast%20Cancer/results.csv" download>Results (CSV)</a>
+			<a href="Breast%20Cancer/inner-rankings.csv" download>Inner fold rankings (CSV)</a>
+		</div>
+		<pre><code>source("Breast Cancer.R")
+results[, c("model", "features", "accuracy")]</code></pre>
+		<p>The script saves the predictions, the model rankings for each round, the summary table and the R session information in a folder called <code>results</code>. In the summary, the row labeled <code>Selected</code> represents the procedure that chose a model in each round. I used 0 in the predictor count column for that row because the procedure gets to choose the predictor set, too. The two forests are labeled <code>RFsqrt</code> and <code>RFhalf</code>, respectively.</p>
+		<details>
+			<summary>Which cases did we keep getting wrong?</summary>
+			<p>Here's how I counted the number of times each case fooled us. Which rows did we miss three times?</p>
+			<pre><code>chosen &lt;- subset(predictions, model == "Selected")
+wrong &lt;- subset(chosen, truth != pred)
+misses &lt;- table(wrong$row)
+table(misses)
+names(misses[misses == 3])</code></pre>
+		</details>
+		<hr>
+		<p>To wrap things up, the researchers had already collected a sample from a breast mass in every one of these cases. We asked how well the models could classify those samples using measurements of the cell nuclei. We haven't tested these models on patients at another hospital, and these results can't tell us how well a screening program would work.</p>
+		<p>For those of you wondering when to get screened, the <a href="https://www.cdc.gov/breast-cancer/screening/">CDC summarizes the U.S. screening recommendations</a>. Talk with your health care provider about what's appropriate for you given your age and individual risk.</p>
+		<p>Finally, I hope you think statistics is even cooler than you previously thought. Let's work together to spread the word about breast cancer awareness! Enjoy the day.</p>
+	</article>
+</main>
+<!-- Footer -->
 				<footer id="footer">
 					<div class="inner">
 						<section>
@@ -190,8 +262,6 @@ svm.final.err <- mean(predict(svm.final) != Breast$diagnosis)
 						</section>
 					</div>
 				</footer>
-
-			</div>
 
 		<!-- Scripts -->
 			<script src="assets/js/jquery.min.js"></script>
