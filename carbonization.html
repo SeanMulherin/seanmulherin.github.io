@@ -1,18 +1,46 @@
 <!DOCTYPE HTML>
-  <script id="MathJax-script" async
-          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
-  </script>
-<html>
-	<head>
-		<title>Global CO2 Production</title>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-				<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="assets/css/main.css" />
-		<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
-	</head>
-	<body class="is-preload">
-		<!-- ====== CUSTOM SITE HEADER / NAVBAR ====== -->
+<html lang="en">
+<head>
+	<title>A Carbonization Analysis</title>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+	<link rel="stylesheet" href="assets/css/main.css" />
+	<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
+	<style>
+		#main > .inner { max-width: 54rem; margin: 0 auto; padding-top: 2.5rem; }
+		#main h1 { text-wrap: balance; }
+		#main h2 { margin: 2.4rem 0 1rem; }
+		#main p { margin-bottom: 1.35rem; }
+		#main .chart { display: block; width: 100%; max-width: 46rem; height: auto; margin: 1.6rem auto; }
+		#main table { font-variant-numeric: tabular-nums; margin: 0; }
+		#main caption { text-align: left; font-weight: bold; margin: 0 0 .65em; }
+		#main td, #main th { text-align: right; padding: .5em .65em; }
+		#main tr > :first-child { text-align: left; }
+		#main tbody th { font-size: 1em; font-weight: 600; }
+		#main .best { background: #e1f4ef; font-weight: bold; color: #075149; }
+		#main .table-wrapper { margin-bottom: 1.5em; }
+		#main .data-links { display: flex; flex-wrap: wrap; gap: .5rem 1.35rem; }
+		#main details { margin-bottom: 1rem; border-top: 1px solid #d7e1e6; }
+		#main summary { cursor: pointer; padding: .8em 0; font-weight: bold; color: #913052; }
+		#main .rankings { max-height: 26rem; overflow: auto; }
+		#main .rankings thead { position: sticky; top: 0; background: #fff; }
+		#main .rankings tbody th { min-width: 8em; }
+		#main .rankings:focus-visible { outline: 2px solid #913052; }
+		#main .chart { scroll-margin-top: 8rem; }
+		#main .caption { font-size: .92em; margin: -.5rem 0 1.5rem; }
+		#main sup { line-height: 0; }
+		#main [id] { scroll-margin-top: 8rem; }
+		@media (max-width: 736px) {
+			#main { padding-inline: 1.1rem; }
+			#main h1 { font-size: 1.75em; }
+			#main h2 { font-size: 1em; letter-spacing: .18em; }
+			#main td, #main th { padding: .5em .22em; }
+			#main table { font-size: .9em; }
+		}
+	</style>
+</head>
+<body class="is-preload">
 <header class="site-header">
   <div class="nav-container">
     <div class="site-logo">
@@ -27,241 +55,349 @@
                 <li><a href="resume.html">CV</a></li>
       </ul>
     </nav>
-    
+
   </div>
 </header>
-<br><hr/>
-<!-- ====== END CUSTOM SITE HEADER / NAVBAR ====== -->
-				<!-- Main -->
-					<div id="main">
-						<div class="inner">
-							<h1>A Carbonization Analysis</h1>
-							<center><img src="CO2 Production/co2_map.png" height="401" width="815" alt="" /></center>
-							<h4>October 28, 2023</h4>
-							<p>Climate change is an increasingly pressing issue, and rightfully so. The rising of global temperatures
-							is leading to disastrous circumstances: melting glaciers lead to rising ocean water levels, which lead to less land for plants and mammals to cohabitate. With more ocean, and thus, less land, 
-							the world's food supply is under increasing amounts of pressure. This pressure is debilitating and the main culprit is human-caused Carbon Dioxide (CO2) emissions.
-							Industrial activity produces CO2 and emits it into the atmosphere, which in turn traps heat radiating from the sun. In short, CO2 production raises global temperatures, which has harmful and disastrous consequences. Because of this,
-							we want to minimize CO2 production. This mission conflicts with immediate profits for businesses so it has been met with strong resistance. However, as we will see in today's analysis, 
-							most countries, especially in the last decade, have begun to decrease their CO2 production. There are many credible online resources for you to learn more about this threat - my personal favorite is the 
-							<a href="https://hdr.undp.org/" target="_blank">National Resources Defense Council (NRDC).</a> Let's jump in.
-							</p>
-							
-							<h2><hr><center>A Look Behind</center><hr></h2>
-							<br>
 
-							<p>
-								Today's data is generously provided by the <a href="https://hdr.undp.org/" target="_blank">United Nations Development Programme (UNDP).</a>
-								The data contains many different metrics, but to start we are going to focus on only three: CO2 production, Human Development Index (HDI) code, and country. 
-								<blockquote>
-								HDI measures a country's social and economic development. It is a metric that combines information on citizens' quality of life, defined as the normalization<sup>1</sup> of life expectancy, education, and income.
-								CO2 production is measured using the Carbon Emission Intensity (CEI) metric, defined as the amount of CO2 emissions per unit of GDP. 
-								For more information and a collection of intriguing visuals, check out <a href="https://hdr.undp.org/data-center/human-development-index#/indicies/HDI" target="_blank">UNDP's article.</a>
-								</blockquote>
-							</p>
+<main id="main">
+	<article class="inner">
+		<h1>A Carbonization Analysis</h1>
+		<h4>October 28, 2023</h4>
+		<img class="chart" src="CO2%20Production/co2_map.png" width="1600" height="950" alt="Average yearly change in CO₂ emissions per person from 1990 to 2021. Oman had the largest increase and Luxembourg the largest decrease.">
+		<p class="caption">Red indicates an increase and blue a decrease. The closer to white, the smaller the change. Gray areas fall outside our sample. The map omits Tuvalu, which is included in the <a href="#rankings">tables</a>.</p>
 
-							<p> Let's begin by taking a zoomed-out look at CO2 emissions data. The data contains observations for all 195 countries around the world. We plot the annual CO2 production for each country from 1990 to 2021.</p>
-							<p>
-								<img align = "left" src="CO2 Production/World_CO2P.png" height="450" width="450" alt="" />
-								<img align = "right" src="CO2 Production/overall_graph.png" height="450" width="450" alt="" />
-							</p>
+		<p>Climate change is an increasingly pressing issue, and rightfully so. Rising temperatures melt glaciers, rising seas threaten coastal communities and, as if growing enough food to feed everybody weren't already difficult enough, extreme heat and drought make it all the more difficult.</p>
+		<p>Now, what does carbon dioxide (CO₂) have to do with any of this? The sun warms the earth's surface. The surface, in turn, gives off heat in the form of infrared radiation. CO₂ absorbs and re-emits some of this radiation, directing some of it back towards the surface. Add more CO₂ to the atmosphere and, all else being equal, the earth warms. <a href="https://ceres.larc.nasa.gov/science/">NASA</a> does a much better job explaining the physics of this than I do.</p>
+		<p>There are plenty of credible resources for you to learn more about <a href="https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_SPM.pdf">human-caused climate change</a>. My personal favorite is the <a href="https://www.nrdc.org/">Natural Resources Defense Council (NRDC)</a>. For today's analysis, I'm particularly interested in who's emitting how much CO₂ and whether or not we're emitting any less of it than we used to. Let's jump in.</p>
 
-							<p>
-								<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
-								Focusing on the world graph on the left, you'll notice the sharp decline in carbon emissions that occurred in 2020 and 2021. The global COVID-19 pandemic is the reason for this - impeding industrial activity
-								and drastically lowering energy demands. This sudden drop will cause issues when we predict future carbon emissions since it is such a particular occurance, 
-								we refer to these as <i>leverage points</i>, but more on this later. <br><br>
-								
-								The graph to the right is a bit cluttered. To add clarity, let's partition each country by their HDI code. Remember, HDI measures the social and economic health of a country's population, so high HDI values indicate healthy populations.
-								HDI code categorizes these values into four groups: low, medium, high, and very high. Take a look.
-								<br>
-							</p>
-							
-							<img align="left" src="CO2 Production/faceted_co2p.png" height="400" width="500" alt="" />
-							<img align="right" src="CO2 Production/boxplot_log.png" height="400" width="500" alt="" />
-							<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
-							<blockquote>
-								In the boxplot to the right, CO2 production is set to a logarithmic scale. The line plot to the left shows CO2 production with no transformation applied. 
-								A boxplot without a logarithmic transformation applied is placed in the appendix.<sup>2</sup>
-							</blockquote>
-							<p>
-								The glaring first impression from these two graphs is that countries with higher HDI codes have higher levels of CO2 production. 
-								This shouldn't come as a surprise. As countries develop, their populations grow and economies flourish. With more people comes more business and higher
-								energy demands. The main byproduct of non-renewable energy is CO2. If we run a Pearson's Correlation Coefficient Test, we see that HDI codes have a <i>high positive correlation</i> with CO2 production<sup>3</sup>.
-								Interestingly, the average lifelong carbon footprint for a person in the United States is 16 tons, compared to the worldwide average of 4 tons<sup>4</sup>.
-								Let's filter out the countries with relatively negligible CO2 production to expose the top emitters.
-							 </p>
-							 <center><img src="CO2 Production/world_bar.png" height="800" width="900" alt="" /></center>
-							 <br>
-							<p>
-								Above, we see the cumulative CO2 production for the top 50 countries - the sum of all the CO2 produced by each country 
-								from 1990 to 2021. The main purpose of this graph is to shed light on the world's top cumulative CO2 emitters in the past three decades. 
-								Qatar is, by far, the leading carbon emitter in the past three decades, nearly doubling the emission of its successor, Kuwait.
-								I've included barplots displaying all of the countries' production totals in the appendix<sup>5</sup>, where each plot shows the CO2 emitters for each HDI code in descending order. I think now is a good time
-								to provide another perspective - one that, perhaps, portrays a more inspiring story. We will now look at the rate at which CO2 production has changed in each country - whether production 
-								has increased or decreased and, if so, to what magnitude. This is shown below.
-								<br>
-							</p>
+		<h2>A Look Behind</h2>
+		<p>Let's begin by taking a zoomed-out look at CO₂ emissions. Today's emissions data come from the <a href="https://essd.copernicus.org/articles/14/4811/2022/">Global Carbon Budget 2022</a>, via <a href="https://github.com/owid/co2-data/tree/0531f2fbe577d772ddaa904eaf63e30c539e4da5">Our World in Data</a>. We're looking at CO₂ from fossil fuels and industry, excluding changes in land use. If a factory in China makes a pair of skis and I buy them in the United States, the CO₂ emitted at the factory counts towards China's total.</p>
+		<img class="chart" src="CO2%20Production/World_CO2P.png" width="1600" height="910" alt="Worldwide annual emissions rose from 22.76 billion tonnes in 1990 to 37.12 billion in 2021, with a sharp dip in 2020.">
+		<p>You'll notice the sharp decline in 2020. As the COVID-19 pandemic curtailed travel and industrial activity, worldwide emissions fell by about 4.9%. Unfortunately, the decline was short-lived. In our data, emissions bounced right back up by 5.3% in 2021.</p>
+		<p>In 1990, the world emitted 22.76 billion metric tonnes of CO₂. In 2021, we emitted 37.12 billion. That's a 63% increase. Of course, there were also quite a few more of us running around in 2021. What happens if we divide each year's total by the number of people alive that year?</p>
+		<p>We go from 4.28 to 4.69 tonnes <i>per person</i> per year, an increase of about 10%. Quite a difference! I'll use the published world figures for those calculations. For the country comparisons that follow, each country gets one vote, so to speak.</p>
 
-							<center><img src="CO2 Production/co2_map.png" height="401" width="815" alt="" /></center>
-							<blockquote>
-								"avgroc" is defined as the average rate of change. Positive values (red) indicate an overall increase in CO2 production, while negative 
-								values (blue) indicate a decrease in CO2 production. I've provided a labeled world map<sup>6</sup> in the appendix for your reference. A line graph<sup>7</sup> is included in the 
-								appendix to provide a more detailed story of the top emitters' CO2 production during this time span. 
-							</blockquote>
+		<h2>Who emits the most?</h2>
+		<p>We have a complete set of annual emissions per person from 1990 through 2021 and a 2021 Human Development Index (HDI) score for 186 countries and territories. Let's take the average of those 32 annual values for each country and see who comes out on top.</p>
+		<img class="chart" src="CO2%20Production/world_bar.png" width="1600" height="1040" alt="Qatar averaged 48.23 tonnes per person per year, followed by Kuwait at 38.02 and the United Arab Emirates at 25.39.">
+		<p>Qatar takes the cake at 48.23 tonnes of CO₂ per person per year. Does this mean Qatar emitted more CO₂ than China? Certainly not. For that comparison we would have to put the populations back into the equation.</p>
+		<p>Something about Kuwait caught my attention. In 1990, Kuwait emitted 22.57 tonnes per person. In 1992, it emitted 18.29. Care to take a guess as to what happened in 1991?</p>
+		<p><strong>367.93 tonnes per person.</strong> That was the year hundreds of <a href="https://eros.usgs.gov/media-gallery/image-of-the-week/changing-conditions-kuwait">Kuwaiti oil wells were set on fire</a> during the Gulf War. Leave that single year out and Kuwait's average drops from 38.02 to 27.38. I've left it in. Keep an eye on Kuwait in the first few seconds of the bar chart race below.</p>
+		<video class="chart" width="1280" height="860" controls playsinline preload="metadata" aria-label="Ten highest annual CO₂ emissions per person in the sample, 1990 through 2021">
+			<source src="CO2%20Production/co2_bar_race.mp4" type="video/mp4">
+			<a href="CO2%20Production/co2_bar_race.mp4">Download the bar chart race</a>
+		</video>
+		<p class="caption">The bars show individual years. Kuwait's 1991 bar extends beyond the scale, so I've marked the break and included the full value. Here's the <a href="CO2%20Production/country-years.csv" download>data for every year</a>.</p>
 
-							<p>
-								This is a revealing graph. The countries that have the highest overall <u>rate of increase</u> in CO2 production are: Mongolia, China, Saudi Arabia, Qatar, and Iran. 
-								The countries that have the highest overall <u>rate of decrease</u> in CO2 production are: Estonia, United Arab Emirates, Luxembourg, Ukraine, United States, and Russia.
-								I underlined the two aforementioned metrics because I want to emphasize the meaning of these claims: CO2 production <u>rate</u> refers to the <u>change</u> in CO2 production, spanning over 32 years from 1990 to 2021.
-								For there to be a <u>rate of change</u>, the average CO2 production must either increase, decrease, or stay constant. For example, the United States has a <u>decreased</u> rate of change because 
-								<u>less</u> CO2 was produced in 2021 than in 1990.
-							</p>
-							<p>
-								Interestingly, all of the countries with the highest rate of decrease are among the top 50 emitters, three of which being in the top 7, namely United Arab Emirates, United States, and Luxembourg.
-							</p>
-							<p>
-								As noted in the introduction, CO2 production poses a threat to our habitable planet because it leads to rising global temperatures. Now that we've spent some time
-								looking at CO2 production, we will now consider its relation to global temperatures. Starting simple, we plot the global average 
-								land temperature as a function of time. Fortunately, we have data going all the way back to 1875 that is generously provided by the <a href="https://www.weather.gov/media/slc/ClimateBook/Annual%20Average%20Temperature%20By%20Year.pdf" target="_blank">National Weather Service</a></dl>.
-							</p>
-							
-							<center><img src="CO2 Production/avg_glob_temp.png" height="400" width="400" alt="" /></center>
-							<p>
-								<blockquote>
-									The red orange line tracks the observed temperatures while the blue line is the Locally Estimated Scatterplot Smoothing (LOESS) line with the associated 
-									confidence interval surrounding it. LOESS is a method that makes no prior assumptions about the structure of data and, as a result, has minimal bias 
-									involved in its smooth fitting procedure.
-								</blockquote>
-								As you see, from 1875 to 1950 the global average land temperature remained relatively constant at about \(51.6^{\circ} F\) . Starting around 1950 global temperatures began to
-								increase exponentially, ultimately reaching their current level of \(55.9^{\circ} F\). This is an \(8.3\%\) increase in global land temperature. I'm not able to find 
-								credible data for CO2 production before 1990 so correlation analyses would be rendered moot. However, we can still apply regression techniques to forecast ahead and see what is 
-								to come if we continue operating as we have been. 
-							</p>
+		<h2>Human development</h2>
+		<p>To add a little perspective, let's partition the countries by their HDI codes. The <a href="https://hdr.undp.org/data-center/human-development-index">United Nations Development Programme (UNDP)</a> combines information on life expectancy, education and income into a single score. The scores fall into four groups, low, medium, high and very high. I've included a little more on how HDI is calculated in the <a href="#appendix">appendix</a>.</p>
+		<p>Let's look at 2021. Each dot represents one country or territory. The horizontal line inside each box marks the median.</p>
+		<img class="chart" src="CO2%20Production/boxplot_log.png" width="1600" height="910" alt="The four groups have median annual CO₂ emissions of 0.223, 1.060, 2.719 and 6.109 tonnes per person, from low to very high HDI.">
+		<p>I've put the vertical axis on a logarithmic scale. Going from 0.1 to 1 takes up just as much space as going from 1 to 10. Otherwise, it's awfully difficult to see what's going on in the first two boxes. Here's the same plot <a href="#ordinary">without the logarithmic transformation</a>.</p>
+		<p>The glaring first impression is that countries with higher HDI scores tend to emit more CO₂ per person. The median in the very high HDI group is 6.109 tonnes per person, compared to 0.223 in the low HDI group. Let's do away with the four groups for a moment and look at the individual scores.</p>
+		<img class="chart" src="CO2%20Production/corr.png" width="1600" height="1000" alt="2021 HDI scores and annual CO₂ emissions per person have a positive association, with considerable variation at high scores.">
+		<p>Using the actual HDI scores and emissions per person, I get a Pearson correlation coefficient of <strong>0.563</strong>. If I rank the countries by each variable and correlate their ranks, I get a Spearman correlation coefficient of <strong>0.863</strong>. Why the discrepancy? Qatar and Kuwait, for example, are only two spots apart in the 2021 emissions rankings, but they're over 10 tonnes per person apart. Ranking them does away with the size of that gap.</p>
+		<p>Now take a look at Australia and Sweden. Their HDI scores are 0.951 and 0.947, respectively. Australia emitted 15.09 tonnes per person and Sweden emitted 3.43. So, while the relationship is certainly interesting, I'd be hard pressed to tell you how much CO₂ a country emits per person given its HDI score alone. Nor does this comparison establish that increasing a country's HDI causes its emissions to increase.</p>
 
+		<h2>Who's cutting back?</h2>
+		<p>I think now is a good time to revisit the map at the top of the page. The United States, for example, went from 20.648 tonnes of CO₂ per person in 1990 to 14.859 in 2021. To find the <i>average rate of change</i>, we subtract the first value from the last and divide by the number of years that elapsed.</p>
+		<blockquote>(14.859 &minus; 20.648) / 31 = &minus;0.187 tonnes per person per year, rounded.</blockquote>
+		<p>Why 31 when I just got done telling you we had 32 observations? Well, if I gave you the values for 1990 and 1991, you'd have two observations and only one year separating them. Same idea here.</p>
+		<p>Oman, Mongolia, Trinidad and Tobago, Qatar and South Korea had the largest increases per person. Luxembourg, Estonia, Ukraine, Singapore and Czechia had the largest decreases. Interestingly, Luxembourg still ranks sixth in our sample when we average over all 32 years.</p>
+		<p>So, are most countries cutting back? In 2021, <strong>77 of the 186</strong> emitted less CO₂ per person than they did in 1990. Shorten the comparison to the last decade, 2011 through 2021, and that number increases to 86. Still fewer than half. Of course, comparing two endpoints tells us very little about the path each country took to get there. Just ask Kuwait.</p>
 
-							<h2><hr><center>A Look Ahead</center><hr></h2>
-							<p>
-								We now perform a regression analysis on the global CO2 production rates to predict future CO2 production in 2050. To do so we first need to acknowledge the lack of data points
-								available. We have the average global CO2 produced each year for 32 years, so we have only 32 data points to train our model. Furthermore, amongst our data are two 
-								<i>leverage points</i><sup>8</sup> that should be removed to protect the integrity of our model. We remove these points and fit a linear regression model to the data,
-								as shown below. The reason I decided to use a linear regression model opposed to some other model is because linear regression is often regarded as the 
-								most robust and reliable technique. Since we are working with so little data and predicting so far into the future, linear regression provides a basic regression
-								model but one with strong fortitude. For a more detailed discussion on model selection and fitting procedures for regression, consider reading my article on
-								<a href="modelingEth.html" target="_blank">Modeling Ethereum</a>, in which I cross-validate an array of models to 
-								identify the optimal regression model. Other model types can be found in the appendix<sup>9</sup>.
-							</p>
-							<center><img src="CO2 Production/linreg_pred.png" height="400" width="400" alt="" /></center>
-					
-							<p>
-								Applying our regression model to the CO2 data, we see that production will continue to steadily increase to 896 CEI by 2050, a \(5.5\%\) increase compared to 1990 production levels. Continuing forward to complete a regression analysis
-								on the average global temperature data, we end up fitting a cubic function as our optimal regression model shown below. 
-							</p>
-							<center><img src="CO2 Production/temp_reg.png" height="400" width="400" alt="" /></center>
-							<br>
-							<p>As is portrayed in the plot above, we see that if global temperatures continue on the path they've been following for the past 72 years, the 
-								global average land temperature will be \(61.1^{\circ} F\) by the year 2050. This is a \(9.3\%\) increase from 2022 and an \(18.4\%\) increase from the year 1950.</p>
+		<h2>Global land temperatures</h2>
+		<p>Now that we've spent some time looking at CO₂ emissions, let's take a look at global temperatures. Fortunately for us, the <a href="https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp">National Oceanic and Atmospheric Administration (NOAA)</a> has estimates of the average air temperature over land going all the way back to 1850.</p>
+		<img class="chart" src="CO2%20Production/avg_glob_temp.png" width="1600" height="910" alt="Global land temperature anomalies from 1850 through 2022. Recent years are consistently warmer than the twentieth-century average.">
+		<p>Before you start worrying about how anybody survived all those years below freezing, let me explain what 0 means on this graph. I took the average over land from 1901 through 2000 and subtracted it from each year's temperature. What's left is called a <u><i>temperature anomaly</i></u>. A value of 1 means that year was 1°C warmer than the twentieth-century average over land.</p>
+		<p>To keep one particularly hot or cold year from getting too much attention, let's compare two ten-year periods. From 1951 through 1960 the average anomaly was about &minus;0.015°C. From 2013 through 2022 it was +1.397°C. That's a difference of <strong>1.41°C</strong>, or about <strong>2.54°F</strong>.</p>
+		<p>Now, I could correlate the two graphs and call it a day. The issue is that two variables can be highly correlated simply because they're both increasing with time. There's also an important distinction between how much CO₂ we emit in a year and how much has <a href="https://science.nasa.gov/earth/earth-observatory/the-carbon-cycle/">accumulated in the atmosphere</a>. Suppose I'm filling up my bathtub with the drain open. If I turn the faucet down a little, the water level will continue to rise as long as more water is coming in than going out. Likewise, a decline in annual emissions can go hand in hand with an increase in atmospheric CO₂.</p>
 
-							<h2><hr><center>Closing Remarks</center><hr></h2>
-								<p> 
-									I'd be remiss not to say that this analysis is of my own doing and is not validated for truth by an official governing body. This article is not peer-reviewed, 
-									nor should it be trusted blindly. I did my best to site sources whenever I included claims that engendered from outside sources. I did
-									my best to include evidence to back claims that came from my personal statistical analysis. I did my best to be thoughtful, careful, stringent, and cautious as I 
-									worked through this analysis. While I did my best, there are many others who have done better. There are tenured professors and passionate scientists who have dedicated
-									their lives to this work and have written much more credible, reliable, and methodical research papers applying much more advanced statistical techniques than what I implemented here today. 
-								</p>
-								<p>
-									The purpose of this article is three fold. First, to help me engage in research and, in turn, develop statistical acuity. Second, to raise awareness for climate change and 
-									the threat it poses. Third, to educate others on statistical methodology. The purpose of this article is not to spread misinformation, create controversy, 
-									or undermine the research of others. 
-								</p>
-								<p>
-									Thanks for reading. I hope you were able to gain something positive from engaging in this article. Have a great day!
-								</p>
+		<h2>A Look Ahead</h2>
+		<p>Let's see what happens if we extend each trend out to 2050. We'll fit one set of models to worldwide annual CO₂ emissions from 1990 through 2021 and another to global land temperature anomalies from 1971 through 2022. I'll use the more recent half century for temperature because I'm interested in what would happen if the recent trend continued. Keep that choice in mind.</p>
+		<p>How do we decide which model to use? Seeing as I have no idea what the temperature will be in 2050, I'm going to start by predicting something I do know.</p>
+		<p>Suppose it's the end of 2004. I give each of our models the first 15 years of emissions data, 1990 through 2004, and ask it to predict emissions in 2009. Then I give it one more year of data and ask it to predict emissions in 2010. I continue doing this until I run out of observations. I'll do the same for temperature, beginning with 1971 through 1985 and predicting 1990.</p>
+		<p>This gives us 13 predictions for emissions and 33 for temperature, each made five years in advance. For good measure, I'll throw in a prediction that simply repeats the last observed value. You may remember this little trick from my article on <a href="modelingEth.html">modeling Ethereum</a>.</p>
+		<p>To calculate the root mean squared error (RMSE), we square each prediction error, average the squared errors and take the square root. The smaller the number, the better the model did on that particular exercise. Compare the numbers <i>down</i> each column since we're dealing with different units.</p>
+		<div class="table-wrapper">
+			<table>
+				<caption>Five-year prediction errors (RMSE)</caption>
+				<thead><tr><th scope="col">Model</th><th scope="col">CO₂<br>(billion tonnes)</th><th scope="col">Land temperature<br>(°C)</th></tr></thead>
+				<tbody>
+					<tr><th scope="row">Last value</th><td>2.644</td><td>0.296</td></tr>
+					<tr class="best"><th scope="row">Linear</th><td>2.117</td><td>0.189</td></tr>
+					<tr><th scope="row">Quadratic</th><td>4.422</td><td>0.229</td></tr>
+					<tr><th scope="row">Cubic</th><td>2.972</td><td>0.523</td></tr>
+				</tbody>
+			</table>
+		</div>
+		<p>Well, what do you know? A straight line wins both times. Let's fit it to all the observations in each of our two time periods. The solid green line is the fitted line and the dashed portion is what we get when we extend it to 2050.</p>
+		<img class="chart" src="CO2%20Production/linreg_pred.png" width="1600" height="910" alt="A straight line fitted to annual world CO₂ emissions from 1990 to 2021 extends to 54.50 billion tonnes in 2050.">
+		<p>At this rate, worldwide CO₂ emissions from fossil fuels and industry would reach <strong>54.50 billion tonnes</strong> in 2050. I included 2020 and 2021. If you're curious as to how much of a difference those two observations make, I've included the comparison in the <a href="#leverage">appendix</a>.</p>
+		<img class="chart" src="CO2%20Production/temp_reg.png" width="1600" height="910" alt="The 1971–2022 linear trend extends to 2.38°C above the twentieth-century land average in 2050.">
+		<p>Extending the temperature trend gives us <strong>2.38°C above the 1901–2000 land average</strong> in 2050. Be careful with that number. We're looking exclusively at land and measuring the difference from a twentieth-century average. The warming figures you hear in discussions of the <a href="https://www.un.org/en/climatechange/paris-agreement">Paris Agreement</a> cover land and ocean and use a preindustrial baseline.</p>
+		<p>Remember how I chose to start in 1971? Fit the very same straight line to all the temperature data going back to 1850 and the answer drops to 1.11°C above the same average. Better yet, extend the cubic fit for CO₂ emissions to 2050 and we get <i>negative 73 billion tonnes</i>. Apparently, all we had to do to solve our emissions problem was add a cubic term.</p>
+		<p>In all seriousness, we tested how well these equations predict five years ahead. We've just asked them to predict 28 and 29 years ahead. Neither equation knows anything about changes in energy use, climate policy or the physics of the atmosphere. In fact, the only predictor I gave either one was the year. Please treat these numbers as an exercise in extrapolation.</p>
 
-							
-							<h2><hr><center>Appendix</center><hr></h2>
-							<p>
-								<ol>
-									<dl>[1] Normalization and Euclidean Distance</dl>
-										<blockquote>
-										To normalize is to find length (\(l\)) of a vector. In algebra class, we focus on Euclidean Geometry where we only deal with 2 dimensions - to find the Euclidean distance (length) between any two points on the same plane, we simply use 
-										the Pythagorean Theorem: \( l = \sqrt[2]{x_1^2 + x_2^2} \) , where \(x_1\) and \(x_2\) represent the horizontal and vertical distances between points. If we want to find the distance between two points in a 3 dimensional space, we would use a very similar formula: 
-										\( l = \sqrt[2]{x_1^2 + x_2^2 + x_3^2} \) , where \(x_1\), \(x_2\), and \(x_3\) represent the \(height\), \(width\), and \(depth\) between two points, interchangeably. Then, following this pattern to extrapolate and generalize to higher dimensions we obtain our generalized Euclidean distance formula:
-										\( l = \sqrt[2]{x_1^2 + x_2^2 + ... +  x_n^2} \) where \(n\) is the number of dimensions. <br><br>
-										An example to help understand this concept is to consider a pair of skis in a box. You're traveling and need to store your skis in a box, but you don't know if your skis will
-										fit. You want to find the maximum ski length that will fit in your box. This length will go from one corner, through the center, to the opposite corner (fitting the skis
-										diagonally in the box.) Since there are 3 dimensions to a box (length, width, and height) we will use this formula: \( l = \sqrt[2]{x_1^2 + x_2^2 + x_3^2} \). <br><br>
-										This is highly comparable to normalizing a vector since a vector is simply a line that connects two points with a specified direction. So to find the length of a vector, 
-										we just need to find the length between it's two endpoints. Just like when we had two points, vectors can live in a \(n\) dimensional Euclidean space. So the generalized normalization formula
-										is nearly identical to the generalized Euclidean distance formula, but instead of using \(l\) to denote length we use \(\vec{l}\) to help us specify that we are referring
-										to a vector's length like so: \( \vec{l}  = \sqrt[2]{x_1^2 + x_2^2 + ... +  x_n^2} \). <br><br>
+		<h2>Closing Remarks</h2>
+		<p>I'd be remiss if I didn't say that this analysis is of my own doing. It hasn't been peer-reviewed, nor should it be trusted blindly. I've done my best to cite my sources and provide the data and code so you can check my work. There are tenured professors and passionate scientists who've dedicated their lives to this work and written much more thorough research papers than what I've put together here today.</p>
+		<p>The purpose of this article is threefold. First, to help me engage in research and, in turn, develop statistical acuity. Second, to raise awareness of climate change and the threat it poses. Third, to educate others on statistical methodology.</p>
+		<p>Thanks for reading. I hope you were able to gain something positive from engaging with this article. Have a great day!</p>
 
-										So finally, to calculate HDI we <i>normalize</i> a vector with dimensions: life expectancy, education, and income. The formula is: \( \overrightarrow{HDI} = \sqrt[2]{(life\text{ } expectancy)^2 + (education)^2 + (income)^2} \)
-										</blockquote>
-									
-									<dl>[2] Boxplot of HDI Code and CO2 production with no logarithmic transformation applied</dl>
-									<center><img src="CO2 Production/boxplot.png" height="400" width="400" alt="" /></center>
+		<h2 id="appendix">Appendix</h2>
+		<h3>1. How do we calculate HDI?</h3>
+		<p>Suppose you're traveling and want to know if your skis will fit diagonally in a box. If the length, width and height of the box are <i>x</i>, <i>y</i> and <i>z</i>, the maximum length of a straight line from one corner to the opposite corner is √(x² + y² + z²). That's the Euclidean length, or norm, of the vector connecting those two corners. Dividing a nonzero vector by its length gives us a unit vector.</p>
+		<p>Now suppose I ask you to combine life expectancy, years of schooling and income. What on earth would I do with the diagonal of a box measured in years, years and dollars?</p>
+		<p>Here's where a different use of the word <i>normalization</i> comes in. The <a href="https://hdr.undp.org/sites/default/files/2021-22_HDR/hdr2021-22_technical_notes.pdf">UNDP</a> puts these measures on comparable scales. For example, with life expectancy of 72 years and goalposts of 20 and 85 years, the health index is (72 &minus; 20) / (85 &minus; 20) = 0.80. The education index averages the indices for mean and expected years of schooling. Income is measured using the logarithm of gross national income per person.</p>
+		<p>Finally, we take the geometric mean of the three dimension indices.</p>
+		<blockquote><strong>HDI</strong> = ∛(health index × education index × income index)</blockquote>
 
-									<dl>[3] Pearson's Correlation Coefficient Analysis</dl>
-									
-									<center><img src="CO2 Production/corr.png" height="400" width="400" alt=""/></center>
-									<blockquote>
-										The line of best fit is drawn. Running Pearson's Correlation Coefficient Test, we see there exists a positive strong correlation between CO2 production
-										and HDI Code with a coefficient \(\text{ }r = 0.6\).
-									</blockquote>
-									
+		<h3 id="ordinary">2. Emissions on the original scale</h3>
+		<img class="chart" src="CO2%20Production/boxplot.png" width="1600" height="910" alt="The same 2021 observations on a linear scale. The very high HDI group has the largest median and the highest individual values.">
 
-									<dl>[4] <a href="https://www.nature.org/en-us/get-involved/how-to-help/carbon-footprint-calculator/#:~:text=A%20carbon%20footprint%20is%20the,is%20closer%20to%204%20tons." target="_blank">Carbon Footprint Calculator by nature.org</a></dl>
+		<h3 id="rankings">3. Country rankings by HDI group</h3>
+		<p>I've grouped the countries and territories by their 2021 HDI classification and ranked them by mean annual tonnes of CO₂ per person over the 32 years. The last column gives the average annual change, calculated using the two endpoints before rounding.</p>
+		<details>
+			<summary>Low HDI (31)</summary>
+			<div class="table-wrapper rankings" tabindex="0" role="region" aria-label="Low HDI rankings">
+				<table>
+					<thead><tr><th scope="col">Country or territory</th><th scope="col">1990</th><th scope="col">2021</th><th scope="col">Mean</th><th scope="col">Rate</th></tr></thead>
+					<tbody>
+						<tr><th scope="row">Lesotho</th><td>0.82</td><td>1.00</td><td>1.02</td><td>0.006</td></tr>
+						<tr><th scope="row">Pakistan</th><td>0.59</td><td>0.99</td><td>0.76</td><td>0.013</td></tr>
+						<tr><th scope="row">Yemen</th><td>0.71</td><td>0.38</td><td>0.71</td><td>-0.011</td></tr>
+						<tr><th scope="row">Nigeria</th><td>0.41</td><td>0.64</td><td>0.57</td><td>0.008</td></tr>
+						<tr><th scope="row">Senegal</th><td>0.42</td><td>0.81</td><td>0.52</td><td>0.013</td></tr>
+						<tr><th scope="row">Djibouti</th><td>0.48</td><td>0.34</td><td>0.47</td><td>-0.004</td></tr>
+						<tr><th scope="row">Benin</th><td>0.11</td><td>0.60</td><td>0.35</td><td>0.016</td></tr>
+						<tr><th scope="row">Sudan</th><td>0.23</td><td>0.46</td><td>0.34</td><td>0.008</td></tr>
+						<tr><th scope="row">Togo</th><td>0.25</td><td>0.27</td><td>0.28</td><td>0.001</td></tr>
+						<tr><th scope="row">Guinea</th><td>0.16</td><td>0.36</td><td>0.21</td><td>0.006</td></tr>
+						<tr><th scope="row">Gambia</th><td>0.19</td><td>0.25</td><td>0.21</td><td>0.002</td></tr>
+						<tr><th scope="row">Liberia</th><td>0.21</td><td>0.23</td><td>0.20</td><td>0.001</td></tr>
+						<tr><th scope="row">Haiti</th><td>0.14</td><td>0.25</td><td>0.19</td><td>0.003</td></tr>
+						<tr><th scope="row">Afghanistan</th><td>0.19</td><td>0.30</td><td>0.18</td><td>0.003</td></tr>
+						<tr><th scope="row">Guinea-Bissau</th><td>0.18</td><td>0.17</td><td>0.16</td><td>-0.000</td></tr>
+						<tr><th scope="row">Tanzania</th><td>0.08</td><td>0.20</td><td>0.13</td><td>0.004</td></tr>
+						<tr><th scope="row">Mozambique</th><td>0.07</td><td>0.22</td><td>0.13</td><td>0.005</td></tr>
+						<tr><th scope="row">Burkina Faso</th><td>0.06</td><td>0.26</td><td>0.12</td><td>0.006</td></tr>
+						<tr><th scope="row">Mali</th><td>0.05</td><td>0.19</td><td>0.12</td><td>0.005</td></tr>
+						<tr><th scope="row">South Sudan</th><td>0.09</td><td>0.15</td><td>0.11</td><td>0.002</td></tr>
+						<tr><th scope="row">Madagascar</th><td>0.08</td><td>0.15</td><td>0.11</td><td>0.002</td></tr>
+						<tr><th scope="row">Sierra Leone</th><td>0.12</td><td>0.15</td><td>0.10</td><td>0.001</td></tr>
+						<tr><th scope="row">Chad</th><td>0.07</td><td>0.11</td><td>0.09</td><td>0.002</td></tr>
+						<tr><th scope="row">Ethiopia</th><td>0.06</td><td>0.15</td><td>0.08</td><td>0.003</td></tr>
+						<tr><th scope="row">Uganda</th><td>0.04</td><td>0.13</td><td>0.08</td><td>0.003</td></tr>
+						<tr><th scope="row">Malawi</th><td>0.08</td><td>0.08</td><td>0.08</td><td>0.000</td></tr>
+						<tr><th scope="row">Niger</th><td>0.07</td><td>0.11</td><td>0.07</td><td>0.001</td></tr>
+						<tr><th scope="row">Rwanda</th><td>0.07</td><td>0.13</td><td>0.07</td><td>0.002</td></tr>
+						<tr><th scope="row">Central African Republic</th><td>0.07</td><td>0.04</td><td>0.05</td><td>-0.001</td></tr>
+						<tr><th scope="row">Democratic Republic of Congo</th><td>0.12</td><td>0.03</td><td>0.04</td><td>-0.003</td></tr>
+						<tr><th scope="row">Burundi</th><td>0.04</td><td>0.06</td><td>0.04</td><td>0.001</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</details>
+		<details>
+			<summary>Medium HDI (41)</summary>
+			<div class="table-wrapper rankings" tabindex="0" role="region" aria-label="Medium HDI rankings">
+				<table>
+					<thead><tr><th scope="col">Country or territory</th><th scope="col">1990</th><th scope="col">2021</th><th scope="col">Mean</th><th scope="col">Rate</th></tr></thead>
+					<tbody>
+						<tr><th scope="row">Venezuela</th><td>6.17</td><td>2.83</td><td>5.68</td><td>-0.108</td></tr>
+						<tr><th scope="row">Equatorial Guinea</th><td>0.13</td><td>3.20</td><td>4.27</td><td>0.099</td></tr>
+						<tr><th scope="row">Iraq</th><td>2.78</td><td>4.26</td><td>3.70</td><td>0.048</td></tr>
+						<tr><th scope="row">Syria</th><td>2.98</td><td>1.27</td><td>2.52</td><td>-0.055</td></tr>
+						<tr><th scope="row">Botswana</th><td>2.01</td><td>2.51</td><td>2.23</td><td>0.016</td></tr>
+						<tr><th scope="row">Belize</th><td>1.71</td><td>1.72</td><td>1.65</td><td>0.001</td></tr>
+						<tr><th scope="row">Kyrgyzstan</th><td>4.40</td><td>1.43</td><td>1.52</td><td>-0.096</td></tr>
+						<tr><th scope="row">Bolivia</th><td>1.41</td><td>1.93</td><td>1.51</td><td>0.017</td></tr>
+						<tr><th scope="row">Morocco</th><td>0.91</td><td>1.90</td><td>1.42</td><td>0.032</td></tr>
+						<tr><th scope="row">India</th><td>0.66</td><td>1.93</td><td>1.21</td><td>0.041</td></tr>
+						<tr><th scope="row">Namibia</th><td>0.00</td><td>1.59</td><td>1.20</td><td>0.051</td></tr>
+						<tr><th scope="row">Zimbabwe</th><td>1.54</td><td>0.71</td><td>1.00</td><td>-0.027</td></tr>
+						<tr><th scope="row">Eswatini</th><td>1.12</td><td>0.91</td><td>0.98</td><td>-0.007</td></tr>
+						<tr><th scope="row">El Salvador</th><td>0.46</td><td>1.14</td><td>0.96</td><td>0.022</td></tr>
+						<tr><th scope="row">Philippines</th><td>0.67</td><td>1.27</td><td>0.93</td><td>0.019</td></tr>
+						<tr><th scope="row">Tuvalu</th><td>1.20</td><td>0.71</td><td>0.88</td><td>-0.016</td></tr>
+						<tr><th scope="row">Honduras</th><td>0.50</td><td>1.06</td><td>0.87</td><td>0.018</td></tr>
+						<tr><th scope="row">Bhutan</th><td>0.23</td><td>1.96</td><td>0.86</td><td>0.056</td></tr>
+						<tr><th scope="row">Guatemala</th><td>0.55</td><td>1.15</td><td>0.83</td><td>0.020</td></tr>
+						<tr><th scope="row">Cape Verde</th><td>0.49</td><td>1.14</td><td>0.81</td><td>0.021</td></tr>
+						<tr><th scope="row">Angola</th><td>0.43</td><td>0.62</td><td>0.77</td><td>0.006</td></tr>
+						<tr><th scope="row">Laos</th><td>0.12</td><td>2.80</td><td>0.77</td><td>0.086</td></tr>
+						<tr><th scope="row">Nicaragua</th><td>0.48</td><td>0.74</td><td>0.72</td><td>0.008</td></tr>
+						<tr><th scope="row">Papua New Guinea</th><td>0.56</td><td>0.85</td><td>0.64</td><td>0.010</td></tr>
+						<tr><th scope="row">Tajikistan</th><td>2.23</td><td>1.06</td><td>0.64</td><td>-0.038</td></tr>
+						<tr><th scope="row">Congo</th><td>0.42</td><td>1.28</td><td>0.61</td><td>0.028</td></tr>
+						<tr><th scope="row">Mauritania</th><td>0.43</td><td>0.89</td><td>0.56</td><td>0.015</td></tr>
+						<tr><th scope="row">Solomon Islands</th><td>0.45</td><td>0.45</td><td>0.53</td><td>-0.000</td></tr>
+						<tr><th scope="row">Sao Tome and Principe</th><td>0.40</td><td>0.59</td><td>0.48</td><td>0.006</td></tr>
+						<tr><th scope="row">Kiribati</th><td>0.29</td><td>0.56</td><td>0.46</td><td>0.008</td></tr>
+						<tr><th scope="row">Vanuatu</th><td>0.44</td><td>0.55</td><td>0.44</td><td>0.004</td></tr>
+						<tr><th scope="row">Ghana</th><td>0.24</td><td>0.65</td><td>0.40</td><td>0.013</td></tr>
+						<tr><th scope="row">Cote d&#x27;Ivoire</th><td>0.40</td><td>0.43</td><td>0.38</td><td>0.001</td></tr>
+						<tr><th scope="row">Cambodia</th><td>0.14</td><td>1.15</td><td>0.37</td><td>0.032</td></tr>
+						<tr><th scope="row">Bangladesh</th><td>0.13</td><td>0.55</td><td>0.31</td><td>0.014</td></tr>
+						<tr><th scope="row">Kenya</th><td>0.25</td><td>0.38</td><td>0.29</td><td>0.004</td></tr>
+						<tr><th scope="row">Cameroon</th><td>0.23</td><td>0.34</td><td>0.29</td><td>0.004</td></tr>
+						<tr><th scope="row">Myanmar</th><td>0.11</td><td>0.68</td><td>0.28</td><td>0.018</td></tr>
+						<tr><th scope="row">Zambia</th><td>0.31</td><td>0.39</td><td>0.27</td><td>0.003</td></tr>
+						<tr><th scope="row">Comoros</th><td>0.15</td><td>0.36</td><td>0.23</td><td>0.007</td></tr>
+						<tr><th scope="row">Nepal</th><td>0.04</td><td>0.47</td><td>0.19</td><td>0.014</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</details>
+		<details>
+			<summary>High HDI (49)</summary>
+			<div class="table-wrapper rankings" tabindex="0" role="region" aria-label="High HDI rankings">
+				<table>
+					<thead><tr><th scope="col">Country or territory</th><th scope="col">1990</th><th scope="col">2021</th><th scope="col">Mean</th><th scope="col">Rate</th></tr></thead>
+					<tbody>
+						<tr><th scope="row">Palau</th><td>15.31</td><td>13.21</td><td>11.80</td><td>-0.068</td></tr>
+						<tr><th scope="row">Turkmenistan</th><td>8.42</td><td>13.09</td><td>9.75</td><td>0.151</td></tr>
+						<tr><th scope="row">Libya</th><td>8.62</td><td>11.06</td><td>9.00</td><td>0.079</td></tr>
+						<tr><th scope="row">South Africa</th><td>7.85</td><td>7.34</td><td>8.26</td><td>-0.016</td></tr>
+						<tr><th scope="row">Ukraine</th><td>13.68</td><td>4.64</td><td>6.93</td><td>-0.292</td></tr>
+						<tr><th scope="row">Mongolia</th><td>4.53</td><td>15.03</td><td>6.65</td><td>0.339</td></tr>
+						<tr><th scope="row">Bulgaria</th><td>8.75</td><td>6.18</td><td>6.46</td><td>-0.083</td></tr>
+						<tr><th scope="row">Iran</th><td>3.76</td><td>8.52</td><td>6.38</td><td>0.153</td></tr>
+						<tr><th scope="row">China</th><td>2.15</td><td>8.05</td><td>4.86</td><td>0.190</td></tr>
+						<tr><th scope="row">North Macedonia</th><td>6.94</td><td>3.26</td><td>4.72</td><td>-0.119</td></tr>
+						<tr><th scope="row">Barbados</th><td>4.13</td><td>4.00</td><td>4.48</td><td>-0.004</td></tr>
+						<tr><th scope="row">Antigua and Barbuda</th><td>3.47</td><td>5.03</td><td>4.46</td><td>0.050</td></tr>
+						<tr><th scope="row">Uzbekistan</th><td>5.02</td><td>3.57</td><td>4.30</td><td>-0.047</td></tr>
+						<tr><th scope="row">Bosnia and Herzegovina</th><td>4.32</td><td>4.15</td><td>4.20</td><td>-0.006</td></tr>
+						<tr><th scope="row">Suriname</th><td>4.21</td><td>4.56</td><td>4.17</td><td>0.011</td></tr>
+						<tr><th scope="row">Seychelles</th><td>2.11</td><td>5.34</td><td>4.17</td><td>0.104</td></tr>
+						<tr><th scope="row">Saint Kitts and Nevis</th><td>2.61</td><td>4.99</td><td>4.11</td><td>0.077</td></tr>
+						<tr><th scope="row">Azerbaijan</th><td>6.91</td><td>3.73</td><td>4.10</td><td>-0.103</td></tr>
+						<tr><th scope="row">Mexico</th><td>3.88</td><td>3.21</td><td>4.02</td><td>-0.021</td></tr>
+						<tr><th scope="row">Lebanon</th><td>2.19</td><td>4.46</td><td>3.66</td><td>0.073</td></tr>
+						<tr><th scope="row">Gabon</th><td>4.56</td><td>2.44</td><td>3.39</td><td>-0.068</td></tr>
+						<tr><th scope="row">Jamaica</th><td>3.15</td><td>2.72</td><td>3.37</td><td>-0.014</td></tr>
+						<tr><th scope="row">Algeria</th><td>3.01</td><td>3.99</td><td>3.35</td><td>0.032</td></tr>
+						<tr><th scope="row">Jordan</th><td>3.01</td><td>2.30</td><td>2.94</td><td>-0.023</td></tr>
+						<tr><th scope="row">Guyana</th><td>1.51</td><td>3.84</td><td>2.45</td><td>0.075</td></tr>
+						<tr><th scope="row">Saint Lucia</th><td>1.26</td><td>2.71</td><td>2.32</td><td>0.047</td></tr>
+						<tr><th scope="row">Cuba</th><td>2.79</td><td>1.96</td><td>2.28</td><td>-0.027</td></tr>
+						<tr><th scope="row">Maldives</th><td>0.77</td><td>4.06</td><td>2.18</td><td>0.106</td></tr>
+						<tr><th scope="row">Tunisia</th><td>1.55</td><td>2.58</td><td>2.14</td><td>0.033</td></tr>
+						<tr><th scope="row">Ecuador</th><td>1.57</td><td>2.32</td><td>2.08</td><td>0.024</td></tr>
+						<tr><th scope="row">Dominican Republic</th><td>1.25</td><td>2.60</td><td>2.07</td><td>0.043</td></tr>
+						<tr><th scope="row">Moldova</th><td>8.15</td><td>1.83</td><td>2.03</td><td>-0.204</td></tr>
+						<tr><th scope="row">Brazil</th><td>1.45</td><td>2.28</td><td>2.03</td><td>0.027</td></tr>
+						<tr><th scope="row">Egypt</th><td>1.31</td><td>2.29</td><td>1.98</td><td>0.031</td></tr>
+						<tr><th scope="row">Grenada</th><td>1.07</td><td>2.56</td><td>1.94</td><td>0.048</td></tr>
+						<tr><th scope="row">Dominica</th><td>0.84</td><td>2.19</td><td>1.82</td><td>0.043</td></tr>
+						<tr><th scope="row">Saint Vincent and the Grenadines</th><td>0.72</td><td>2.05</td><td>1.71</td><td>0.043</td></tr>
+						<tr><th scope="row">Colombia</th><td>1.75</td><td>1.78</td><td>1.67</td><td>0.001</td></tr>
+						<tr><th scope="row">Indonesia</th><td>0.80</td><td>2.26</td><td>1.60</td><td>0.047</td></tr>
+						<tr><th scope="row">Armenia</th><td>2.52</td><td>2.44</td><td>1.55</td><td>-0.002</td></tr>
+						<tr><th scope="row">Vietnam</th><td>0.32</td><td>3.35</td><td>1.37</td><td>0.098</td></tr>
+						<tr><th scope="row">Albania</th><td>1.68</td><td>1.62</td><td>1.32</td><td>-0.002</td></tr>
+						<tr><th scope="row">Peru</th><td>0.97</td><td>1.67</td><td>1.30</td><td>0.023</td></tr>
+						<tr><th scope="row">Fiji</th><td>1.03</td><td>1.59</td><td>1.14</td><td>0.018</td></tr>
+						<tr><th scope="row">Tonga</th><td>0.85</td><td>1.65</td><td>1.07</td><td>0.026</td></tr>
+						<tr><th scope="row">Samoa</th><td>0.52</td><td>1.34</td><td>0.89</td><td>0.026</td></tr>
+						<tr><th scope="row">Paraguay</th><td>0.53</td><td>1.28</td><td>0.86</td><td>0.024</td></tr>
+						<tr><th scope="row">Sri Lanka</th><td>0.22</td><td>0.95</td><td>0.62</td><td>0.024</td></tr>
+						<tr><th scope="row">Palestine</th><td>0.41</td><td>0.60</td><td>0.52</td><td>0.006</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</details>
+		<details>
+			<summary>Very High HDI (65)</summary>
+			<div class="table-wrapper rankings" tabindex="0" role="region" aria-label="Very High HDI rankings">
+				<table>
+					<thead><tr><th scope="col">Country or territory</th><th scope="col">1990</th><th scope="col">2021</th><th scope="col">Mean</th><th scope="col">Rate</th></tr></thead>
+					<tbody>
+						<tr><th scope="row">Qatar</th><td>25.84</td><td>35.59</td><td>48.23</td><td>0.315</td></tr>
+						<tr><th scope="row">Kuwait</th><td>22.57</td><td>24.97</td><td>38.02</td><td>0.077</td></tr>
+						<tr><th scope="row">United Arab Emirates</th><td>27.21</td><td>21.79</td><td>25.39</td><td>-0.175</td></tr>
+						<tr><th scope="row">Bahrain</th><td>23.98</td><td>26.66</td><td>23.71</td><td>0.087</td></tr>
+						<tr><th scope="row">Trinidad and Tobago</th><td>13.41</td><td>23.68</td><td>23.58</td><td>0.331</td></tr>
+						<tr><th scope="row">Luxembourg</th><td>31.01</td><td>13.07</td><td>21.67</td><td>-0.579</td></tr>
+						<tr><th scope="row">United States</th><td>20.65</td><td>14.86</td><td>18.89</td><td>-0.187</td></tr>
+						<tr><th scope="row">Brunei</th><td>23.63</td><td>23.53</td><td>18.21</td><td>-0.003</td></tr>
+						<tr><th scope="row">Australia</th><td>16.32</td><td>15.09</td><td>17.53</td><td>-0.040</td></tr>
+						<tr><th scope="row">Canada</th><td>16.57</td><td>14.30</td><td>16.73</td><td>-0.073</td></tr>
+						<tr><th scope="row">Saudi Arabia</th><td>13.03</td><td>18.70</td><td>16.18</td><td>0.183</td></tr>
+						<tr><th scope="row">Kazakhstan</th><td>16.53</td><td>14.41</td><td>13.41</td><td>-0.068</td></tr>
+						<tr><th scope="row">Estonia</th><td>23.51</td><td>7.86</td><td>13.18</td><td>-0.505</td></tr>
+						<tr><th scope="row">Oman</th><td>6.22</td><td>17.92</td><td>12.37</td><td>0.377</td></tr>
+						<tr><th scope="row">Czechia</th><td>15.94</td><td>9.24</td><td>11.74</td><td>-0.216</td></tr>
+						<tr><th scope="row">Russia</th><td>17.13</td><td>12.10</td><td>11.48</td><td>-0.162</td></tr>
+						<tr><th scope="row">Belgium</th><td>12.08</td><td>8.24</td><td>10.89</td><td>-0.124</td></tr>
+						<tr><th scope="row">Finland</th><td>11.41</td><td>6.79</td><td>10.64</td><td>-0.149</td></tr>
+						<tr><th scope="row">Singapore</th><td>14.40</td><td>5.47</td><td>10.59</td><td>-0.288</td></tr>
+						<tr><th scope="row">Germany</th><td>13.25</td><td>8.09</td><td>10.57</td><td>-0.167</td></tr>
+						<tr><th scope="row">Netherlands</th><td>10.83</td><td>8.06</td><td>10.37</td><td>-0.089</td></tr>
+						<tr><th scope="row">South Korea</th><td>5.68</td><td>11.89</td><td>10.33</td><td>0.200</td></tr>
+						<tr><th scope="row">Iceland</th><td>8.69</td><td>9.11</td><td>10.07</td><td>0.014</td></tr>
+						<tr><th scope="row">Ireland</th><td>9.45</td><td>7.53</td><td>9.75</td><td>-0.062</td></tr>
+						<tr><th scope="row">Japan</th><td>9.36</td><td>8.57</td><td>9.64</td><td>-0.026</td></tr>
+						<tr><th scope="row">Denmark</th><td>10.42</td><td>5.05</td><td>9.32</td><td>-0.173</td></tr>
+						<tr><th scope="row">Norway</th><td>8.27</td><td>7.57</td><td>8.90</td><td>-0.023</td></tr>
+						<tr><th scope="row">Poland</th><td>9.90</td><td>8.58</td><td>8.72</td><td>-0.043</td></tr>
+						<tr><th scope="row">Israel</th><td>7.46</td><td>6.13</td><td>8.52</td><td>-0.043</td></tr>
+						<tr><th scope="row">United Kingdom</th><td>10.52</td><td>5.15</td><td>8.44</td><td>-0.173</td></tr>
+						<tr><th scope="row">Greece</th><td>8.10</td><td>5.39</td><td>8.31</td><td>-0.087</td></tr>
+						<tr><th scope="row">Austria</th><td>8.09</td><td>7.24</td><td>8.25</td><td>-0.027</td></tr>
+						<tr><th scope="row">New Zealand</th><td>7.51</td><td>6.59</td><td>8.00</td><td>-0.030</td></tr>
+						<tr><th scope="row">Slovakia</th><td>11.68</td><td>6.48</td><td>7.63</td><td>-0.168</td></tr>
+						<tr><th scope="row">Slovenia</th><td>7.60</td><td>5.92</td><td>7.58</td><td>-0.054</td></tr>
+						<tr><th scope="row">Italy</th><td>7.74</td><td>5.55</td><td>7.31</td><td>-0.071</td></tr>
+						<tr><th scope="row">Andorra</th><td>7.59</td><td>5.73</td><td>6.95</td><td>-0.060</td></tr>
+						<tr><th scope="row">Cyprus</th><td>5.90</td><td>6.11</td><td>6.85</td><td>0.007</td></tr>
+						<tr><th scope="row">Spain</th><td>5.95</td><td>4.92</td><td>6.57</td><td>-0.033</td></tr>
+						<tr><th scope="row">Belarus</th><td>10.39</td><td>6.22</td><td>6.45</td><td>-0.134</td></tr>
+						<tr><th scope="row">Malaysia</th><td>3.10</td><td>7.63</td><td>6.41</td><td>0.146</td></tr>
+						<tr><th scope="row">France</th><td>6.97</td><td>4.74</td><td>6.23</td><td>-0.072</td></tr>
+						<tr><th scope="row">Serbia</th><td>7.07</td><td>4.23</td><td>6.00</td><td>-0.092</td></tr>
+						<tr><th scope="row">Bahamas</th><td>7.47</td><td>5.85</td><td>5.94</td><td>-0.052</td></tr>
+						<tr><th scope="row">Liechtenstein</th><td>6.91</td><td>3.87</td><td>5.78</td><td>-0.098</td></tr>
+						<tr><th scope="row">Malta</th><td>6.55</td><td>3.27</td><td>5.74</td><td>-0.106</td></tr>
+						<tr><th scope="row">Sweden</th><td>6.74</td><td>3.42</td><td>5.63</td><td>-0.107</td></tr>
+						<tr><th scope="row">Switzerland</th><td>6.58</td><td>4.02</td><td>5.63</td><td>-0.083</td></tr>
+						<tr><th scope="row">Hong Kong</th><td>4.65</td><td>4.22</td><td>5.60</td><td>-0.014</td></tr>
+						<tr><th scope="row">Hungary</th><td>7.06</td><td>4.99</td><td>5.57</td><td>-0.067</td></tr>
+						<tr><th scope="row">Portugal</th><td>4.53</td><td>3.96</td><td>5.35</td><td>-0.018</td></tr>
+						<tr><th scope="row">Romania</th><td>7.60</td><td>4.10</td><td>4.74</td><td>-0.113</td></tr>
+						<tr><th scope="row">Lithuania</th><td>9.45</td><td>4.98</td><td>4.68</td><td>-0.144</td></tr>
+						<tr><th scope="row">Croatia</th><td>4.71</td><td>4.36</td><td>4.41</td><td>-0.011</td></tr>
+						<tr><th scope="row">Argentina</th><td>3.43</td><td>4.12</td><td>4.02</td><td>0.022</td></tr>
+						<tr><th scope="row">Turkey</th><td>2.79</td><td>5.26</td><td>3.98</td><td>0.080</td></tr>
+						<tr><th scope="row">Latvia</th><td>7.31</td><td>3.88</td><td>3.91</td><td>-0.111</td></tr>
+						<tr><th scope="row">Chile</th><td>2.46</td><td>4.38</td><td>3.81</td><td>0.062</td></tr>
+						<tr><th scope="row">Thailand</th><td>1.57</td><td>3.89</td><td>3.26</td><td>0.075</td></tr>
+						<tr><th scope="row">Montenegro</th><td>3.08</td><td>2.79</td><td>3.00</td><td>-0.009</td></tr>
+						<tr><th scope="row">Mauritius</th><td>1.34</td><td>3.44</td><td>2.54</td><td>0.068</td></tr>
+						<tr><th scope="row">Panama</th><td>1.07</td><td>3.00</td><td>2.16</td><td>0.062</td></tr>
+						<tr><th scope="row">Georgia</th><td>2.96</td><td>2.93</td><td>1.82</td><td>-0.001</td></tr>
+						<tr><th scope="row">Uruguay</th><td>1.27</td><td>1.97</td><td>1.80</td><td>0.022</td></tr>
+						<tr><th scope="row">Costa Rica</th><td>0.92</td><td>1.52</td><td>1.47</td><td>0.019</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</details>
+		<p><a href="CO2%20Production/country-summary.csv" download>Download all 186 rankings and rates</a></p>
 
-									<dl>[5] Top Emitters Separated by HDI Code</dl>
-									<img align="left" src="CO2 Production/low_bar.png" height="400" width="400" alt="" />
-									<img align="right" src="CO2 Production/med_bar.png"  height="400" width="400" alt="" />
-									<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
-									<img align="left" src="CO2 Production/high_bar.png"  height="400" width="400" alt="" />
-									<img align="right" src="CO2 Production/vhigh_bar.png"  height="400" width="400" alt="" />
-									<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
-									
-									<dl><br>[6] Labeled World Map</dl>
-									<center><img src="CO2 Production/map.gif" height="401" width="815" alt="" /></center>
+		<h3 id="leverage">4. Leverage and influence</h3>
+		<p>Suppose I told you I'd made a mistake entering the emissions for 2020. I should've entered 35 billion tonnes but accidentally entered 350 billion. What would happen to that observation's leverage in our straight line regression?</p>
+		<p>Absolutely nothing. Our only predictor is the year, and it's still 2020. <a href="https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/regrdiag.htm">Leverage</a> depends on the predictor values. The years 1990 and 2021 are equally far from the average year and have identical leverage. The same goes for 1991 and 2020.</p>
+		<p>A large <i>residual</i> means an observation falls far from the fitted line vertically. <i>Influence</i> concerns how much the fit changes when we leave an observation out. To get an idea of the combined influence of the last two years, I fit the line through 2019. The 2050 projection went from 54.50 to 55.84 billion tonnes. The pandemic happened, so I've kept those years in the analysis.</p>
 
-									<dl><br>[7] Filtered CO2 Production Separated by HDI Code</dl>
-									<center><img src="CO2 Production/filtered_faceted_co2p.png" height="800" width="950" alt="" /></center>
-									<br><blockquote>
-										 In an effort to mitigate erroneous conclusions taken from this plot, I want to highlight the different y-axis scales for each HDI category (low, medium, high, very high).
-										For example, as displayed, the CO2 production range for countries with low HDI codes is [0, 1.4] while the range for countries with high HDI codes is [0, 70]. 
-									</blockquote>
+		<h3>5. Data and R code</h3>
+		<p>To reproduce the analysis, save the first three CSV files and the R script in the same folder. Run the script from that folder. The source script uses the HDI file below and downloads the emissions and temperature records. I used the <a href="https://www.ncei.noaa.gov/data/noaa-global-surface-temperature/v5.1/access/timeseries/">NOAAGlobalTemp v5.1 land series</a> through 2022 and the UNDP's 2021 HDI scores.</p>
+		<p class="data-links"><a href="CO2%20Production/country-years.csv" download>Country data</a><a href="CO2%20Production/world.csv" download>World emissions</a><a href="CO2%20Production/land.csv" download>Land temperatures</a><a href="CO2%20Production/Global%20Socio-Economic%20%26%20Environmental%20Indicators/co2_production.R" download>R script</a></p>
+		<p class="data-links"><a href="CO2%20Production/sources.R" download>Source script</a><a href="CO2%20Production/Global%20Socio-Economic%20%26%20Environmental%20Indicators/human_development_index.csv" download>HDI data</a><a href="CO2%20Production/race.R" download>Bar chart race script</a></p>
+	</article>
+</main>
 
-									<dl><br>[8] Leverage Points</dl>
-									<blockquote>
-										Leverage points, or "points of leverage," describe data that are so different from the rest of the set that they alter a model's fit an overly-abmitious amount.
-										These are particular outliers in that they have too much power over the model. In this case, the observed CO2 production rates in 2020 and 2021 are 
-										considered leverage points because they are so drastically different from the rest of the data such that, if we take them into account when fitting a model, 
-										it would cause our model to predict erroneous claims. To resolve this, we remove leverage points from the data and continue as normal; thus, establishing a more reliable
-										and robust forecast. A comparison is depicted in the two graphs below. On the left you see the regression line plotted when including the leverage points. On the right, 
-										you see the regression line plotted after we remove the leverage points. Note the difference that occures in each regression line when we only remove these two points of leverage,
-										resulting in a completely different prediction model. 
-									</blockquote>
-										<img align="left" src="CO2 Production/linreg_pred_lev.png" height="400" width="400" alt="" />
-										<img align="right" src="CO2 Production/linreg_pred.png" height="400" width="400" alt="" />
-										<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
-										<dl><br>[9] Generalized Linear Model Fits</dl>
-									<center><img src="CO2 Production/glm_fits.png" height="400" width="400" alt="" /></center>
-
-
-									<dl><br>[9] Bar Chart Race</dl>
-									<center>
-										<video width="1000" height="700" controls>
-											<source src="CO2 Production/co2_bar_race.mp4" type="video/mp4">
-											Your browser does not support the video tag.
-										</video>
-										</center>
-								<ol>
-							</p>
-						</div>
-					</div>
-
-				<!-- Footer -->
+<!-- Footer -->
 				<footer id="footer">
 					<div class="inner">
 						<section>
@@ -278,7 +414,6 @@
 					</div>
 				</footer>
 
-			</div>
 
 		<!-- Scripts -->
 			<script src="assets/js/jquery.min.js"></script>

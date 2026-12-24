@@ -1,484 +1,176 @@
-setwd("Desktop/Portfolio/CO2 Production/Global Socio-Economic & Environmental Indicators/")
-co2 <- read.csv("co2_production.csv", header = TRUE, stringsAsFactors = FALSE)
-library(dplyr)
+# Run with Rscript from CO2 Production, or put this script beside the three CSVs.
+# Packages for the figures: ggplot2, ragg, maps and scales.
+# See sources.R for data provenance and race.R for the animation.
+if (!file.exists("world.csv") && file.exists("../world.csv")) setwd("..")
+panel <- read.csv("country-years.csv", fileEncoding = "UTF-8")
+world <- read.csv("world.csv")
+land <- read.csv("land.csv")
+stopifnot(identical(world$Year, 1990:2021), identical(land$Year, 1850:2022),
+          abs(mean(land$AnomalyC[land$Year %in% 1901:2000])) < 1e-8,
+          !anyNA(panel), all(table(panel$ISO3, panel$Year) == 1),
+          identical(sort(unique(panel$Year)), 1990:2021))
+panel$Group <- factor(panel$Group, levels = c("Low", "Medium", "High", "Very High"))
+by_id <- function(year) {
+  d <- subset(panel, Year == year)
+  d[order(d$ISO3), ]
+}
+last <- by_id(2021)
+first <- by_id(1990)
+stopifnot(nrow(last) == 186, identical(first$ISO3, last$ISO3), !anyNA(last))
+last$Start <- first$PerCapita
+last$Change <- last$PerCapita - last$Start
+last$Rate <- last$Change / (2021 - 1990)
+last$Mean <- as.numeric(tapply(panel$PerCapita, panel$ISO3, mean)[last$ISO3])
+ranked <- last[order(-last$Mean), ]
+write.csv(ranked[c("Country","ISO3","HDI","Group","Start","PerCapita","Mean","Change","Rate")],
+          "country-summary.csv", row.names = FALSE)
+print(head(ranked, 10))
+print(head(last[order(-last$Rate), ], 5))
+print(head(last[order(last$Rate), ], 5))
+print(subset(last, ISO3 %in% c("USA", "CHN")))
+print(c(lower = sum(last$Change < 0), higher = sum(last$Change > 0),
+        lower_decade = sum(last$PerCapita < by_id(2011)$PerCapita)))
+print(aggregate(PerCapita ~ Group, last, function(x) c(n = length(x), median = median(x))))
+print(c(Pearson = cor(last$HDI, last$PerCapita),
+        Spearman = cor(last$HDI, last$PerCapita, method = "spearman")))
+print(world[c(1,30:32), ])
+print(100 * diff(tail(world$Gigatonnes, 3)) / world$Gigatonnes[30:31])
+print(aggregate(AnomalyC ~ I(Year >= 2013), subset(land, Year %in% c(1951:1960,2013:2022)), mean))
+print(tail(land, 3))
+
+# Illustrative trend extrapolations. Fit through the indicated year and
+# evaluate at the actual target year. The benchmark repeats the last value.
+trends <- function(d, target) {
+  stopifnot(all(diff(d$Year) == 1))
+  at <- data.frame(Year = target)
+  cbind(Last = rep(tail(d$Value, 1), length(target)),
+        Linear = predict(lm(Value ~ Year, d), at),
+        Quadratic = predict(lm(Value ~ poly(Year, 2), d), at),
+        Cubic = predict(lm(Value ~ poly(Year, 3), d), at))
+}
+carbon <- data.frame(Year = world$Year, Value = world$Gigatonnes)
+temp <- data.frame(Year = land$Year, Value = land$AnomalyC)
+recent <- subset(temp, Year >= 1971)
+# Start with 15 years of training, then advance the origin one year at a
+# time. Score the single observation five years ahead in each window.
+assess <- function(d) {
+  origins <- 15:(nrow(d) - 5)
+  errors <- sapply(origins, function(i) {
+    target <- d[i + 5, ]
+    trends(d[1:i, ], target$Year)[1, ] - target$Value
+  })
+  rbind(RMSE = sqrt(rowMeans(errors^2)), Projection2050 = trends(d, 2050)[1, ])
+}
+print(assess(carbon))
+print(assess(recent))
+print(trends(temp, 2050))
+print(trends(subset(carbon, Year <= 2019), 2050))
+print(hatvalues(lm(Value ~ Year, data = carbon))[c(1, 2, 31, 32)])
+
 library(ggplot2)
-library(tidyverse)
-library(gridExtra)
-library(boot)
-
-############## Cleaning Data ############## 
-
-co2 <- na.omit(co2)
-co2_skinny <- co2 %>% select(-c("ISO3", "region", "hdi_rank_2021"))
-
-co2_annual_sum <- co2_skinny %>% select(-c("hdicode", "Country")) %>% colSums()
-co2_world <- data.frame(x = 1990:2021, y = c(t(co2_annual_sum)))
-
-
-co2_reshaped <- data.frame(x = 1990:2021,
-                           y = c(t(co2_skinny[, 3:34])),
-                           Country = rep(c(co2_skinny$Country), each = 32),
-                           hdicode = rep(c(co2_skinny$hdicode), each = 32))
-
-############## Correlation HDI x CO2p_Sum ############## 
-hdi_co2total_df <- data.frame(Country = co2_skinny$Country,
-                              HDI_Code = co2_skinny$hdicode,
-                              CO2_total = co2_skinny[ , 3:32] %>% rowSums()) %>%
-                    arrange(desc(CO2_total))
-
-dummy_hdi <- hdi_co2total_df
-for(i in 1:nrow(dummy_hdi)){
-  if(dummy_hdi$HDI_Code[i] == "Low") {
-    dummy_hdi$HDI_Code[i] = 1
-  } else if(dummy_hdi$HDI_Code[i] == "Medium") {
-    dummy_hdi$HDI_Code[i] = 2
-  } else if(dummy_hdi$HDI_Code[i] == "High") {
-    dummy_hdi$HDI_Code[i] = 3
-  } else {
-    dummy_hdi$HDI_Code[i] = 4
-  }
+ink <- "#1D344D"
+teal <- "#00756E"
+berry <- "#B62F56"
+blue <- "#32649B"
+groups <- c("Low" = blue, "Medium" = teal, "High" = "#AD610A", "Very High" = berry)
+theme_set(theme_minimal(base_size = 15) +
+  theme(plot.title = element_text(size = 19, face = "bold", color = ink),
+        plot.subtitle = element_text(color = "#475D70", size = 13, margin = margin(b = 12)),
+        plot.margin = margin(10, 19, 10, 10), axis.text = element_text(color = ink),
+        panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+        panel.grid.major.y = element_line(color = "#DAE4EB"), axis.title = element_blank(),
+        legend.position = "bottom", legend.title = element_blank()))
+save_plot <- function(p, file, height = 4.55) {
+  ggsave(file, p, device = ragg::agg_png, width = 8, height = height, dpi = 200, bg = "white")
 }
-dummy_hdi$HDI_Code <- as.numeric(dummy_hdi$HDI_Code)
-     
-cor <- cor(dummy_hdi$HDI_Code, dummy_hdi$CO2_total)
 
-plot(x=dummy_hdi$HDI_Code, y=dummy_hdi$CO2_total,
-     xlab = "HDI Code", ylab = "CO2 Production (CEI)",
-     title("HDI Code vs. CO2 Production"),
-     col = "#F8766D", pch = 16)
-abline(lm(dummy_hdi$CO2_total ~ dummy_hdi$HDI_Code), col = "#F8766D", lwd = 3)
-text(2.2, 1200, "Pearson's Correlation Coefficient = 0.6")
-
-
-
-############## Overall CO2 Production Graph  By Country ############## 
-
-overall_graph <- ggplot(co2_reshaped, aes(x = x, y = y, color = Country)) +
-                    geom_line() +
-                    theme_bw() +
-                    ggtitle("Annual CO2 Production 1990-2021 By Country") +
-                    xlab("Year") +
-                    ylab("CO2 Production (CEI)")
-overall_graph + theme(legend.position="none", 
-                        plot.title = element_text(hjust = 0.5), 
-                        panel.border = element_blank(),
-                        strip.background = element_blank())
-
-############## Overall CO2 Production Graph World ############## 
-world_graph <- ggplot(co2_world, aes(x = x, y = y)) +
-                geom_line(color = "#F8766D", lwd = 1.5) +
-                theme_bw() +
-                ggtitle("World's Annual CO2 Production 1990-2021") +
-                xlab("Year") +
-                ylab("CO2 Production (CEI)")
-world_graph + theme(legend.position="none", 
-                      plot.title = element_text(hjust = 0.5), 
-                      panel.border = element_blank(),
-                      strip.background = element_blank())
-
-############## Overall CO2 Production Graph - separated by HDI Code ############## 
-faceted_co2_graph <- ggplot(co2_reshaped, aes(x = x, y = y, col = Country)) +
-                       geom_line() +
-                       theme_bw() +
-                       facet_wrap(~factor(hdicode, levels = c("Low", "Medium", "High", "Very High")) , ncol = 1) +
-                       ggtitle("Annual CO2 Production 1990-2021 Separated by HDI Code") +
-                       xlab("Year") +
-                       ylab("CO2 Production (CEI)")
-faceted_co2_graph + theme(legend.position="none", 
-                          plot.title = element_text(hjust = 0.5), 
-                          panel.border = element_blank(),
-                          strip.background = element_blank())
-
-############## Bar Graphs - total co2 produced ############## 
-world_hdi <- hdi_co2total_df[1:50, ] %>%
-  mutate(Country = fct_reorder(Country, CO2_total))
-
-world_hdi_bar <- ggplot(world_hdi, aes(x=Country, y=CO2_total, fill= Country)) +
-  geom_bar(stat="identity", alpha=.4) +
-  scale_fill_hue() +
-  coord_flip() + 
-  ggtitle("Total CO2 Production 1990-2021 [Top 50 Countries]") +
-  ylab("CO2 Produced (CEI)") +
-  xlab("")
-
-world_hdi_bar +  theme(legend.position = "none",
-                     plot.title = element_text(hjust = 0.5),
-                     panel.background = element_rect(fill = "white"),
-                     axis.line.x = element_line("grey"))
-
-
-low_hdi <- hdi_co2total_df %>%
-  filter(HDI_Code == "Low") %>%
-  mutate(Country = fct_reorder(Country, CO2_total))
-
-low_hdi_bar <- ggplot(low_hdi, aes(x=Country, y=CO2_total, fill= Country)) +
-  geom_bar(stat="identity", alpha=.4) +
-  scale_fill_hue() +
-  coord_flip() + 
-  ggtitle("Total CO2 Production - Low HDI Code") +
-  ylab("CO2 Produced (CEI)") +
-  xlab("")
-
-low_hdi_bar +  theme(legend.position = "none",
-                plot.title = element_text(hjust = 0.5),
-                panel.background = element_rect(fill = "white"),
-                axis.line.x = element_line("grey"))
-        
-
-med_hdi <- hdi_co2total_df %>%
-  filter(HDI_Code == "Medium") %>%
-  mutate(Country = fct_reorder(Country, CO2_total))
-
-med_hdi_bar <- ggplot(med_hdi, aes(x=Country, y=CO2_total, fill= Country)) +
-  geom_bar(stat="identity", alpha=.4) +
-  scale_fill_hue() +
-  coord_flip() + 
-  ggtitle("Total CO2 Production - Medium HDI Code") +
-  ylab("CO2 Produced (CEI)") +
-  xlab("")
-
-med_hdi_bar +  theme(legend.position = "none",
-                     plot.title = element_text(hjust = 0.5),
-                     panel.background = element_rect(fill = "white"),
-                     axis.line.x = element_line("grey"))
-
-
-high_hdi <- hdi_co2total_df %>%
-  filter(HDI_Code == "High") %>%
-  mutate(Country = fct_reorder(Country, CO2_total))
-
-high_hdi_bar <- ggplot(high_hdi, aes(x=Country, y=CO2_total, fill= Country)) +
-  geom_bar(stat="identity", alpha=.4) +
-  scale_fill_hue() +
-  coord_flip() + 
-  ggtitle("Total CO2 Production - High HDI Code") +
-  ylab("CO2 Produced (CEI)") +
-  xlab("")
-
-high_hdi_bar +  theme(legend.position = "none",
-                     plot.title = element_text(hjust = 0.5),
-                     panel.background = element_rect(fill = "white"),
-                     axis.line.x = element_line("grey"))
-
-
-vhigh_hdi <- hdi_co2total_df %>%
-  filter(HDI_Code == "Very High") %>%
-  mutate(Country = fct_reorder(Country, CO2_total))
-
-vhigh_hdi_bar <- ggplot(vhigh_hdi, aes(x=Country, y=CO2_total, fill= Country)) +
-  geom_bar(stat="identity", alpha=.4) +
-  scale_fill_hue() +
-  coord_flip() + 
-  ggtitle("Total CO2 Production - Very High HDI Code") +
-  ylab("CO2 Producted (CEI)") +
-  xlab("")
-
-vhigh_hdi_bar +  theme(legend.position = "none",
-                      plot.title = element_text(hjust = 0.5),
-                      panel.background = element_rect(fill = "white"),
-                      axis.line.x = element_line("grey"))
-
-
-
-############## Overall CO2 Production Graph - separated by HDI Code - Filtering out low avg ROC ############## 
-low_total_co2p_countries <- c( 
-  low_hdi[low_hdi$co2_production_sum < 14, "Country"],
-  medium_hdi[medium_hdi$co2_production_sum < 50, "Country"],
-  high_hdi[high_hdi$co2_production_sum < 170, "Country"],
-  vhigh_hdi[vhigh_hdi$co2_production_sum < 550, "Country"])
-
-co2_filter_low_roc <- co2_reshaped %>%
-  filter(!(Country %in% low_total_co2p_countries))
-
-xs <- split(co2_filter_low_roc, f = co2_filter_low_roc$hdicode)
-low <- ggplot(xs$Low, aes(x = x, y = y, col = Country)) +
-        geom_line() +
-        facet_wrap(~hdicode) +
-        xlab("Year") +
-        ylab("CO2 Production") + 
-        theme_bw() +
-        scale_x_continuous(breaks = c(1990, 2000, 2010, 2020), limits = c(1990, 2021)) + 
-        theme(plot.title = element_text(hjust = 0.5), 
-              panel.border = element_blank(),
-              strip.background = element_blank(),
-              axis.title = element_blank(),
-              legend.title = element_blank())
-        
-        
-med <- low %+% xs$Medium
-high <- low %+% xs$High
-vhigh <- low %+% xs["Very High"]
-
-filtered_faceted_graph <- grid.arrange(low, med, high, vhigh, ncol = 1,
-             top = "Filtered Annual CO2 Production 1990-2021 Separated by HDI Code",
-             bottom = "Year",
-             left = "CO2 Production (CEI)")
-
-
-
-############## Overall CO2 Average Production Country Map ##############                        
-avgroc <- (co2_skinny$co2_prod_2021 - co2_skinny$co2_prod_1990)/32
-avgroc.df <- data.frame(region = co2_skinny$Country, avgroc = avgroc) %>% arrange(avgroc)
-world <- map_data("world")
-
-#avgroc.df$region %in% world$region #there are inconsistencies with region names so we need to rename these
-#avgroc.df$region[ which(!(avgroc.df$region %in% world$region)) ]
-#View(sort(unique(world$region)))
-avgroc.df <- avgroc.df %>% mutate(region = recode(str_trim(region), "United States" = "USA",
-                                    "United Kingdom" = "UK",
-                                    "Korea (Republic of)" = "South Korea",
-                                    "Congo (Democratic Republic of the)" = "Democratic Republic of the Congo",
-                                    "Congo" = "Republic of Congo",
-                                    "Czechia" = "Czech Republic",
-                                    "Syrian Arab Republic" = "Syria",
-                                    "Saint Kitts and Nevis" = "Saint Kitts",
-                                    "Iran (Islamic Republic of)" = "Iran",
-                                    "Moldova (Republic of)" = "Moldova",
-                                    "Brunei Darussalam" = "Brunei",
-                                    "Antigua and Barbuda" = "Antigua",
-                                    "TÃ¼rkiye" = "Turkey",
-                                    "Trinidad and Tobago" = "Trinidad",
-                                    "Russian Federation" = "Russia",
-                                    "Tanzania (United Republic of)" = "Tanzania",
-                                    "Bolivia (Plurinational State of)" = "Bolivia",
-                                    "Viet Nam" = "Vietnam",
-                                    "Venezuela (Bolivarian Republic of)" = "Venezuela",
-                                    "Palestine, State of" = "Palestine",
-                                    "Saint Vincent and the Grenadines" = "Saint Vincent",
-                                    "Lao People's Democratic Republic" = "Laos"
-                                    ))
-
-joined_co2 <- inner_join(world, avgroc.df, by = "region")
-
-plain <- theme(
-  axis.text = element_blank(),
-  axis.line = element_blank(),
-  axis.ticks = element_blank(),
-  panel.border = element_blank(),
-  panel.grid = element_blank(),
-  axis.title = element_blank(),
-  panel.background = element_rect(fill = "white"),
-  plot.title = element_text(hjust = 0.5)
-)
-avgroc_graph <- ggplot(joined_co2, mapping = aes(x = long, y = lat, group = group)) +
-                 geom_polygon(aes(fill = avgroc)) +
-                 coord_fixed(1.3) +
-                 scale_fill_distiller(palette ="RdBu", direction = -1) +
-                 plain +
-                 ggtitle("Average Rate of Change in CO2 Production 1990-2021")
-avgroc_graph
-
-
-############## Regression Analysis - Predicting Future Global CO2 Production  ##############   
-co2_world_noLev <- co2_world[1:30, ]
-m1 <- glm(y ~ x, data = co2_world_noLev)
-m1.error <- cv.glm(co2_world_noLev, m1)$delta[1] 
-
-m2 <- glm(y ~ x + poly(x, 2), data = co2_world_noLev)
-m2.error <- cv.glm(co2_world_noLev, m2)$delta[1]
-
-m3 <- glm(y ~ x + poly(x, 5), data = co2_world_noLev)
-m3.error <- cv.glm(co2_world_noLev, m3)$delta[1]
-
-c(m1.error, m2.error, m3.error)
-
-plot(co2_world_noLev$x, co2_world_noLev$y, main = "Generalized Linear Model Fits",
-     xlab="Year", ylab="CO2 Production (CEI)")
-lines(co2_world_noLev$x, predict(m1), col = 2)
-lines(co2_world_noLev$x, predict(m2), col = 3)
-lines(co2_world_noLev$x, predict(m3), col = 4)
-
-
-
-########## Optimal Regression ##############
-m1 <- glm(y ~ x, data = co2_world[1:30, ])
-future_co2p <- rep(NA, 60)
-future_co2p[1:30] <- co2_world$y[1:30]
-
-plot(1991:2050, future_co2p, main = "Linear Regression on Global CO2 Production",
-     xlab="Year", ylab="CO2 Production (CEI)")
-abline(a=m1$coef[1], b=m1$coef[2], col = 4, lwd = 2)
-abline(h=896, lty = 2)
-points(x=2050, y=predict(m1, data.frame(x=2050)), pch = 16, col = "red")
-text(x=2047, y=predict(m1, data.frame(x=2050)) + 7, "(2050, 896)")
-
-
-########## Inoptimal Regression With Leverage Points ##############
-m1 <- glm(y ~ x, data = co2_world)
-future_co2p <- rep(NA, 60)
-future_co2p[1:32] <- co2_world$y
-
-plot(1991:2050, future_co2p, main = "Linear Regression on Global CO2 Production
-     With Leverage Points",
-     xlab="Year", ylab="CO2 Production (CEI)")
-abline(a=m1$coef[1], b=m1$coef[2], col = 4, lwd = 2)
-abline(h=845, lty = 2)
-points(x=2050, y=predict(m1, data.frame(x=2050)), pch = 16, col = "red")
-points(x=2021, y=future_co2p[31], pch = 16, col = "purple")
-points(x=2022, y=future_co2p[32], pch = 16, col = "purple")
-text(x=2047, y=predict(m1, data.frame(x=2050)) + 7, "(2050, 845)")
-text(x=2015, y=future_co2p[32] + 5, "Leverage Points")
-
-
-########## Global Temperature ##############
-temp <- read.table("temp.txt")
-temp_graph <- ggplot(temp, aes(x = V1, y = V2)) +
-  geom_line(color = "#F8766D", lwd = 1.5) +
-  theme_bw() +
-  ggtitle("Average Global Land Temperature 1875-2022") +
-  xlab("Year") +
-  ylab("Average Temperature (F)")
-temp_graph + geom_smooth() + theme(plot.title = element_text(hjust = 0.5))
-
-
-temp2 <- temp[116:147, ]
-temp_graph2 <- ggplot(temp2, aes(x = V1, y = V2)) +
-  geom_line(color = "#F8766D", lwd = 1.5) +
-  theme_bw() +
-  ggtitle("Average Global Land Temperature 1990-2021") +
-  xlab("Year") +
-  ylab("Average Temperature (F)")
-temp_graph2 + geom_smooth() + theme(plot.title = element_text(hjust = 0.5))
-
-############ Cubic Regression on Temp #############
-cubic_temp <- glm(V2 ~ temp$V1 + I(temp$V1^2) + I(temp$V1^3), data = temp)
-y <- rep(NA, 176)
-y[1:148] <- temp$V2
-x <- 1875:2060
-yhat <- cubic_temp$coef[1] + cubic_temp$coef[2]*x + cubic_temp$coef[3]*x^2 + cubic_temp$coef[4]*x^3
-
-plot(x=1875:2050, y=y, main = "Cubic Regression on Global AVG Temperature",
-     xlab="Year", ylab="Temperature (F)", pch = 16, cex = .5, ylim = c(48, 62))
-lines(x=1875:2060, y=yhat, col = 2, lwd = 2)
-points(x=2050, y=yhat[176], pch = 16, col = "blue")
-text(x=2020, y=yhat[176], "(2050, 61.1)")
-
-############ Boxplot HDI Code and CO2 production #####################
-low <- c()
-med <- c()
-high <- c()
-vhigh <- c()
-for(i in 1:nrow(co2_skinny)){
-  if(co2_skinny$hdicode[i] == "Low"){
-    low <- append(low, co2_skinny[i, 3:34])
-  } else if(co2_skinny$hdicode[i] == "Medium"){
-    med <- append(med, co2_skinny[i, 3:34])
-  } else if(co2_skinny$hdicode[i] == "High"){
-    high <- append(med, co2_skinny[i, 3:34])
-  } else if(co2_skinny$hdicode[i] == "Very High"){
-    vhigh <- append(vhigh, co2_skinny[i, 3:34])
-  }
+# Match polygons by exact ISO lookup, preserving special territories. A prefix
+# search would, for example, inadvertently assign Niger's value to Nigeria.
+data("iso3166", package = "maps")
+codes <- setNames(iso3166$a3, iso3166$mapname)
+codes[c("Finland", "Norway", "UK")] <- c("FIN", "NOR", "GBR")
+polys <- map_data("world")
+key <- ifelse(is.na(polys$subregion), polys$region,
+              paste(polys$region, polys$subregion, sep = ":"))
+lookup <- function(k) {
+  while (!(k %in% names(codes)) && grepl(":", k)) k <- sub(":[^:]*$", "", k)
+  unname(codes[k])
 }
-hdi <- rep("Low", length(low))
-co2p <- as.numeric(low)
+keys <- unique(key)
+polys$ISO3 <- vapply(keys, lookup, character(1))[match(key, keys)]
+stopifnot(all(setdiff(last$ISO3, polys$ISO3) %in% "TUV"))
+polys$Rate <- last$Rate[match(polys$ISO3, last$ISO3)]
+map <- ggplot(polys, aes(long, lat, group = group)) +
+  geom_polygon(aes(fill = Rate), colour = "white", linewidth = .1) +
+  scale_fill_gradient2(low = "#114C94", mid = "#F7F4E9", high = "#B41737",
+                       midpoint = 0, limits = c(-.6, .6), breaks = seq(-.6, .6, .3),
+                       na.value = "#C4CBD2", guide = guide_colourbar(
+                         barwidth = grid::unit(12, "cm"), barheight = grid::unit(.4, "cm"))) +
+  coord_quickmap(ylim = c(-58, 85), expand = FALSE) +
+  labs(title = "Where did emissions per person change?",
+       subtitle = "1990–2021   /   Average annual change in tonnes of CO₂ per person") +
+  theme(axis.text = element_blank(), panel.grid.major.y = element_blank(), legend.margin = margin(t = 5))
+save_plot(map, "co2_map.png", 4.75)
 
-hdi <- append(hdi, rep("Medium", length(med)))
-hdi <- append(hdi, rep("High", length(high)))
-hdi <- append(hdi, rep("Very High", length(vhigh)))
+p <- ggplot(world, aes(Year, Gigatonnes)) +
+  geom_line(linewidth = 1.2, color = ink) + geom_point(color = teal, size = 2) +
+  geom_point(data = subset(world, Year == 2020), size = 3, color = berry) +
+  annotate("text", x = 2020, y = 34.3, label = "2020", color = berry, fontface = "bold") +
+  scale_x_continuous(breaks = c(1990, 1995, 2000, 2005, 2010, 2015, 2021)) +
+  labs(title = "Annual CO₂ emissions worldwide", subtitle = "Billions of tonnes from fossil fuels and industry")
+save_plot(p, "World_CO2P.png")
 
-co2p <- append(co2p, as.numeric(med))
-co2p <- append(co2p, as.numeric(high))
-co2p <- append(co2p, as.numeric(vhigh))
+p <- ggplot(last, aes(Group, PerCapita, color = Group)) +
+  geom_boxplot(aes(fill = Group), width = .55, outlier.shape = NA, alpha = .12) +
+  geom_point(position = position_jitter(width = .18, height = 0, seed = 42), size = 1.5, alpha = .7) +
+  scale_fill_manual(values = groups) + scale_colour_manual(values = groups) +
+  theme(legend.position = "none") +
+  labs(title = "CO₂ emissions by HDI group in 2021", subtitle = "Tonnes per person")
+save_plot(p, "boxplot.png")
+save_plot(p + scale_y_log10(breaks = c(.03, .1, .3, 1, 3, 10, 30)) +
+            labs(subtitle = "Tonnes per person   /   Logarithmic scale"), "boxplot_log.png")
 
-box_whisker_df <- data.frame(HDI = hdi,
-                             co2p = co2p)
+p <- ggplot(last, aes(HDI, PerCapita)) +
+  geom_point(aes(color = Group), size = 2.2, alpha = .82) +
+  scale_colour_manual(values = groups) +
+  labs(title = "HDI and CO₂ emissions in 2021",
+       subtitle = "Tonnes per person by Human Development Index score", x = "HDI") +
+  theme(axis.title.x = element_text(size = 13, color = ink, margin = margin(t = 6)))
+save_plot(p, "corr.png", 5)
 
-box_n_whisker <- ggplot(box_whisker_df, aes(x=HDI, y=co2p, fill=HDI)) +
-                    geom_boxplot() +
-                    theme_bw() +
-                    ggtitle("Boxplot HDI Code vs CO2 Production") +
-                    ylab("log(CO2 Production)") +
-                    xlab("HDI Code") +
-                    scale_x_discrete(limits=c("Low", "Medium", "High", "Very High")) +
-                    scale_y_continuous(trans="log10") +
-                    theme(plot.title = element_text(hjust = 0.5))
-                    
-box_n_whisker
+p <- ggplot(head(ranked, 10), aes(reorder(Country, Mean), Mean)) +
+  geom_col(fill = teal, width = .67) +
+  geom_text(aes(label = sprintf("%.2f", Mean)), hjust = -.15, size = 4.5, color = ink) +
+  scale_y_continuous(limits = c(0, 55), expand = expansion(mult = 0)) +
+  coord_flip() + theme(panel.grid.major.y = element_blank(), axis.text.x = element_blank()) +
+  labs(title = "Ten highest annual averages, 1990–2021", subtitle = "Tonnes of CO₂ per person")
+save_plot(p, "world_bar.png", 5.2)
 
+p <- ggplot(temp, aes(Year, Value)) +
+  geom_col(aes(fill = Value >= 0), width = 1, show.legend = FALSE) +
+  scale_fill_manual(values = c(blue, berry)) +
+  geom_hline(yintercept = 0, linewidth = .35, color = ink) +
+  scale_x_continuous(breaks = c(seq(1850, 2000, 30), 2022)) +
+  labs(title = "Annual temperature over land worldwide",
+       subtitle = "Degrees Celsius above or below the 1901–2000 average")
+save_plot(p, "avg_glob_temp.png")
 
-
-
-
-
-
-
-########## Misc ##############
-library(lubridate)
-temp <- read.csv("temp.csv")
-temp <- na.omit(temp)
-temp <- temp %>% select("Country", "dt", "AverageTemperature")
-colnames(temp)[1] <- "region"
-temp <- temp %>% filter(dt >= 1990)
-
-first <- c()
-last <- c()
-for(i in 1:nrow(temp)){
-  if(temp$dt[i] == "1990-01-01"){
-    first[i] <- temp$AverageTemperature[i]
-  } else if(temp$dt[i] == "2013-01-01"){
-    last[i] <- temp$AverageTemperature[i]
-  }
+illustrate <- function(x, title, units, file) {
+  fit <- lm(Value ~ Year, data = x)
+  y <- data.frame(Year = max(x$Year):2050)
+  y$Value <- predict(fit, y)
+  p <- ggplot(x, aes(Year, Value)) +
+    geom_line(linewidth = .7, color = ink) +
+    geom_point(size = 1.4, color = ink) +
+    geom_line(aes(y = fitted(fit)), linewidth = 1, color = teal) +
+    geom_line(data = y, linewidth = 1, linetype = 2, color = berry) +
+    geom_point(data = tail(y, 1), color = berry, size = 2.5) +
+    annotate("text", x = 2048, y = tail(y$Value, 1), label = sprintf("%.2f", tail(y$Value, 1)),
+             size = 5, fontface = "bold", hjust = 1, vjust = -.45, color = berry) +
+    scale_y_continuous(expand = expansion(mult = c(.05, .15))) +
+    scale_x_continuous(breaks = seq(2050, min(x$Year), -10)) +
+    labs(title = title, subtitle = units)
+  save_plot(p, file)
 }
-first <- na.omit(first)
-last <- na.omit(last)
-roctempcalc <- round((last - first)/23, 4)
-uniqueregions <- unique(temp$region)
-temp.df <- data.frame(region = uniqueregions, 
-                 roctemp = roctempcalc)
-
-
-temp.df <- temp.df %>% mutate(region = recode(str_trim(region), "United States" = "USA",
-                                                  "United Kingdom" = "UK",
-                                                  "Korea (Republic of)" = "South Korea",
-                                                  "Congo (Democratic Republic of the)" = "Democratic Republic of the Congo",
-                                                  "Congo" = "Republic of Congo",
-                                                  "Czechia" = "Czech Republic",
-                                                  "Syrian Arab Republic" = "Syria",
-                                                  "Saint Kitts and Nevis" = "Saint Kitts",
-                                                  "Iran (Islamic Republic of)" = "Iran",
-                                                  "Moldova (Republic of)" = "Moldova",
-                                                  "Brunei Darussalam" = "Brunei",
-                                                  "Antigua and Barbuda" = "Antigua",
-                                                  "TÃ¼rkiye" = "Turkey",
-                                                  "Trinidad and Tobago" = "Trinidad",
-                                                  "Russian Federation" = "Russia",
-                                                  "Tanzania (United Republic of)" = "Tanzania",
-                                                  "Bolivia (Plurinational State of)" = "Bolivia",
-                                                  "Viet Nam" = "Vietnam",
-                                                  "Venezuela (Bolivarian Republic of)" = "Venezuela",
-                                                  "Palestine, State of" = "Palestine",
-                                                  "Saint Vincent and the Grenadines" = "Saint Vincent",
-                                                  "Lao People's Democratic Republic" = "Laos"
-))
-
-joined_temp <- inner_join(world, temp.df, by = "region")
-
-plain <- theme(
-  axis.text = element_blank(),
-  axis.line = element_blank(),
-  axis.ticks = element_blank(),
-  panel.border = element_blank(),
-  panel.grid = element_blank(),
-  axis.title = element_blank(),
-  panel.background = element_rect(fill = "white"),
-  plot.title = element_text(hjust = 0.5)
-)
-temp_graph <- ggplot(joined_temp, mapping = aes(x = long, y = lat, group = group)) +
-  geom_polygon(aes(fill = roctemp)) +
-  coord_fixed(1.3) +
-  scale_fill_distiller(palette ="RdBu", direction = -1) +
-  plain +
-  ggtitle("Annual Temperature Rate of Change 1990-2013")
-temp_graph
-
-
-
-
-
-
-
-
-
-
-
-
+illustrate(carbon, "Extending the 1990–2021 emissions trend", "Billions of tonnes of CO₂ per year", "linreg_pred.png")
+illustrate(recent, "Extending the 1971–2022 temperature trend", "Land temperature in °C relative to 1901–2000", "temp_reg.png")
