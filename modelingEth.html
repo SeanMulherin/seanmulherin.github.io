@@ -1,18 +1,36 @@
 <!DOCTYPE HTML>
-<!--
-	idk
--->
-<html>
-	<head>
-		<title>Modeling Ethereum</title>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-				<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="assets/css/main.css" />
-		<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
-	</head>
-	<body class="is-preload">
-		<!-- ====== CUSTOM SITE HEADER / NAVBAR ====== -->
+<html lang="en">
+<head>
+	<title>Modeling Ethereum</title>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+	<link rel="stylesheet" href="assets/css/main.css" />
+	<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
+	<style>
+		#main > .inner { max-width: 54rem; margin: 0 auto; padding-top: 2.5rem; }
+		#main h1 { text-wrap: balance; }
+		#main h2 { margin: 2.4rem 0 1rem; }
+		#main p { margin-bottom: 1.35rem; }
+		#main .chart { display: block; width: 100%; max-width: 46rem; height: auto; margin: 1.6rem auto; }
+		#main table { font-variant-numeric: tabular-nums; margin: 0; }
+		#main caption { text-align: left; font-weight: bold; margin: 0 0 .65em; }
+		#main td, #main th { text-align: right; padding: .5em .65em; }
+		#main tr > :first-child { text-align: left; }
+		#main tbody th { font-size: 1em; font-weight: 600; }
+		#main tbody tr:first-child { background: #e1f4ef; font-weight: bold; color: #075149; }
+		#main .table-wrapper { margin-bottom: 1.5em; }
+		#main .data-links { display: flex; flex-wrap: wrap; gap: .5rem 1.35rem; }
+		@media (max-width: 736px) {
+			#main { padding-inline: 1.1rem; }
+			#main h1 { font-size: 1.75em; }
+			#main h2 { font-size: 1em; letter-spacing: .18em; }
+			#main td, #main th { padding: .5em .22em; }
+			#main table { font-size: .9em; }
+		}
+	</style>
+</head>
+<body class="is-preload">
 <header class="site-header">
   <div class="nav-container">
     <div class="site-logo">
@@ -27,106 +45,83 @@
                 <li><a href="resume.html">CV</a></li>
       </ul>
     </nav>
-    
+
   </div>
 </header>
-<br><hr/>
-<!-- ====== END CUSTOM SITE HEADER / NAVBAR ====== -->
 
-				<!-- Main -->
-					<div id="main">
-						<div class="inner">
-							<h1>An Ethereum Regression Analysis</h1>
-							<center><img src="Modeling Eth/all together.png" width="1000" alt="" /></center>
-							<h4>December 14, 2023</h4>
-							<p>(March 10, 2024 Update) A less detailed, but more statistically rigourous forcast modeling analysis can be found on my blog <a href="blog.html" target = "_blank"> here</a>.</p>
-							<p>
-								The primary purpose of this article is to predict the price of the blockchain currency, Ethereum (ETH). A secondary purpose is to teach simple, modern, and 
-								effective regression modeling methods. I intend to keep things simple and straightforward.
-								<br><br>
-								Before we jump in, I'd be remise not to remind you that Ethereum is infamous for being extremely volatile. Like farting in a hurricane, it could go anywhere at anytime. 
-								This makes regression, even with all the bells and whistles of statistics, a risky process. Please process claims made in this analysis with a moderate degree of skepticism. 
-								
-								<h2><hr><center>The Data</center><hr></h2>
-								The data we will be using for today's analysis was downloaded from <a href = "https://www.investing.com/crypto/ethereum/historical-data" target = "_blank"> Investing.com</a>. 
-								The data set is historical ETH price data from July 1, 2017 to December 13, 2023. This makes for 2, 356 observations to model. 
-								We will focus on two variables: <i>Date</i> and <i>Price</i>. <i>Date</i> acts as our predictor, with <i>Price</i> as our response. 
-								Some data cleaning was performed to make for clear, numeric values. As noted earlier, 
-								I want to keep things simple and straightforward. There's nothing more straightforward than a straight line, so we start by fitting a 
-								linear function to out training data:
-							</p>	
-							<center><img src="Modeling Eth/linear.png"  width="700"alt="" /></center>
+<main id="main">
+	<article class="inner">
+		<h1>An Ethereum Regression Analysis</h1>
+		<h4>December 14, 2023</h4>
+		<img class="chart" src="Modeling%20Eth/all%20together.png" alt="Daily ETH prices from July 2017 through December 2023. The price peaked above $4,800 in 2021 and ended at $2,260.18." width="1600" height="930">
+		<p>The primary purpose of this article is to predict the price of <a href="https://ethereum.org/en/eth/">ether (ETH)</a>, the cryptocurrency of the Ethereum network, on New Year's Day of 2030. A secondary purpose is to teach a few regression modeling methods. I intend to keep things simple and straightforward.</p>
+		<p>Before we jump in, I'd be remiss if I didn't remind you that ETH is infamous for being extremely volatile. Like farting in a hurricane, it could go anywhere at any time. This makes predicting its price, even with all the bells and whistles of statistics, a risky process. Please take the claims made in this analysis with a moderate degree of skepticism.</p>
 
-							<p>
-								Straight lines are useful in that they are robust and smooth, but, linear models do not allow for a flexible fit. A model's <u><i>flexibility</i></u> refers
-								its ability to 'bend' to the data. A highly flexible model is a curvy model, enabling the model to touch more data points. So, to increase a model's flexibility
-								we need to increase its curvature and we do that my increasing the dimensionality of the function. A linear model has dimensionality of 1. Let's compare this to a 
-								model with dimensionality of 2, better known as a quadratic model: 
-							</p>
-							<center><img src="Modeling Eth/quadratic.png"  width="700" alt="" /></center>
+		<h2>The Data</h2>
+		<p>I downloaded the data we'll be using for today's analysis from <a href="https://www.investing.com/crypto/ethereum/historical-data">Investing.com</a>. We'll look at the daily price of ETH in U.S. dollars from July 1, 2017 through December 13, 2023. This makes for 2,357 observations to model.</p>
+		<p>We'll focus on two variables, <i>Date</i> and <i>Price</i>. Date acts as our predictor, with Price as our response. To make the arithmetic a little easier, I'll count the days beginning with the first date in the file, March 10, 2016. This makes July 1, 2017, the first day we'll actually model, Day 479. Keep that in mind. We'll come back to it.</p>
+		<p>Now, if I wanted to know how well a model would have predicted yesterday's price, it'd be a little unfair to give it yesterday's price. So, for the purpose of comparing predictions, I'll set aside the last 472 days. For the next few graphs, however, I want you to see how each model fits all 2,357 observations.</p>
 
-							<p>
-								It's difficult to see a difference between the linear model and the quadratic model. Note the <u><i>concavity</i></u>, this model is barely curving downwards, 
-								signifying the maturity of the currency. <u>Peaks get less prominent as equities mature</u>. As ETH has matured, volume has increased and, as a result, volatility has decreased. We continue by looking at 
-								a 3rd degree polynomial fit, a cubic model:
-							</p>
-							<center><img src="Modeling Eth/cubic.png" width="700" alt="" /></center>
+		<h2>Fitting the Models</h2>
+		<p>As noted earlier, I want to keep things simple and straightforward. There's nothing more straightforward than a straight line, so we'll start by fitting one.</p>
+		<img class="chart" src="Modeling%20Eth/linear.png" alt="A straight line slopes upward through the observed prices and misses both large peaks." width="1600" height="930">
+		<p>Straight lines are easy to interpret. For every additional day, our model adds the same dollar amount to its prediction. A couple of unusually high or low prices can <a href="https://www.itl.nist.gov/div898/handbook/pmd/section1/pmd141.htm">pull a least squares line around</a> quite a bit, but try as they might, they can't get it to bend.</p>
+		<p>A model's <u><i>flexibility</i></u> refers to its ability to accommodate different patterns in the data. One way to give our line a little flexibility is to increase the <i>degree</i> of the polynomial. If we include both the day and the day squared, we have a second degree polynomial, better known as a quadratic.</p>
+		<img class="chart" src="Modeling%20Eth/quadratic.png" alt="The quadratic curve bends slightly downward while rising over the observed period." width="1600" height="930">
+		<p>It's difficult to see a difference between the linear model and the quadratic model. Note the <u><i>concavity</i></u> of the quadratic. It's barely curving downwards. All this tells us is that the rate at which the fitted price increases is slowing down. How much the price jumps around from day to day is an entirely different question.</p>
+		<p>Let's throw in the day cubed and see what happens.</p>
+		<img class="chart" src="Modeling%20Eth/cubic.png" alt="The cubic curve dips, rises, and turns down again as it approaches December 2023." width="1600" height="930">
+		<p>Now it's a little clearer what I mean by flexibility. This third degree polynomial, a cubic, tracks the ups and downs of the observed data more closely. However, if we extend the curve far enough to the right, the price falls below $0. This, of course, poses an issue.</p>
+		<p>So let's move away from polynomials and look at a logarithmic model.</p>
+		<img class="chart" src="Modeling%20Eth/logarithmic.png" alt="The logarithmic curve starts below zero and rises at a decreasing rate." width="1600" height="930">
+		<p>Take a look at the far left of the graph. We've managed to predict a negative price without even having to predict into the future! In fact, 173 of our fitted values are negative.</p>
+		<p>Our fitted curve is <u><i>monotonically increasing</i></u>. In other words, as we move from left to right, the fitted price always goes up, albeit at a decreasing rate. Nowhere in that definition did I say it had to start above $0.</p>
+		<p>So far, we've taken the logarithm of the day. What if we also take the logarithm of the price?</p>
+		<img class="chart" src="Modeling%20Eth/power-law.png" alt="The fitted power law stays positive and bends upward, rising faster later in the sample." width="1600" height="930">
+		<p>We fit a straight line to log(price) versus log(day). If we call the intercept <i>a</i> and the slope <i>b</i>, exponentiating both sides gives us a <strong>power law</strong>, with fitted price equal to e<sup>a</sup> times day<sup>b</sup>. Had we used the day itself in place of log(day), we'd have fit an exponential model.</p>
+		<p>In our case, <i>b</i> is about 1.50, so the fitted price increases at an increasing rate. Whether or not ETH plans on cooperating with us remains to be seen.</p>
+		<p>As a quick side note, we can fit a Generalized Additive Model (GAM) with a <u><i>smoothing spline</i></u> to produce an exceedingly flexible model. You can think of a spline as a series of little polynomials pieced together so that the curve is smooth where they meet. I gave this one quite a bit of room to bend.</p>
+		<img class="chart" src="Modeling%20Eth/gam.png" alt="The smoothing spline follows the observed price closely through both rallies and declines." width="1600" height="930">
+		<p>Nearly a perfect fit. Our R<sup>2</sup> is about 0.9944. If the object of today's analysis were to tell you what the price of ETH was yesterday, I'd be pretty pleased with myself.</p>
 
-							<p>
-								From this, it is much more clear that increasing dimensionality results in a more flexible and curvy fit. This model tracks more closely to the observed
-								data than the previous models. However, if we were to use this model to predict into the future, prices would decrease at an increasing rate, eventually surpassing
-								a $0 and moving to negative values. This, of course, poses an issue. So the <u>optimal regression model finds the correct balance between flexibility and predictability</u>.
-								We can continue to increase the dimensionality of our polynomials so that the models align more and more closely to the data, but then the predictability will become less
-								reliable. So let's move away from polynomials and look at a logarithimic model:
-							</p>
-							<center><img src="Modeling Eth/logarithmic.png" width="700" alt="" /></center>
+		<h2>How well do they predict?</h2>
+		<p>Remember those 472 days we set aside? Let's fit each of our models using only the first 1,885 days, or roughly 80% of the data. We'll call this our <u><i>training set</i></u>. The last day in our training set is August 28, 2022. We'll use each model to predict the price for every day from August 29, 2022 through December 13, 2023, our <u><i>validation set</i></u>, without giving it any additional prices along the way.</p>
+		<p>Just for kicks, I'm going to throw one more prediction into the mix. On August 28, 2022, the price of ETH was $1,426.25. My prediction for August 29? $1,426.25. August 30? $1,426.25. I'll spare you the remaining 470 predictions.</p>
+		<p>Eyeballing graphs can only get us so far. To quantify how far off our predictions are, we'll use <u><i>Mean Squared Error (MSE)</i></u>. Suppose we predict $1,500 one day and the actual price is $1,600. We're off by $100. Square that difference and we get 10,000. Do this for all 472 days and take the average. The model with the lowest MSE wins this round.</p>
+		<p>Now, I don't know about you, but I have a difficult time thinking in dollars squared. Taking the square root of the MSE gives us the Root Mean Squared Error (RMSE) and puts us back in dollars.</p>
+		<div class="table-wrapper">
+			<table>
+				<caption>Predictions for August 29, 2022 through December 13, 2023</caption>
+				<thead><tr><th scope="col">Model</th><th scope="col">MSE</th><th scope="col">RMSE</th></tr></thead>
+				<tbody>
+					<tr><th scope="row">Power law</th><td>63,296.82</td><td>$251.59</td></tr>
+					<tr><th scope="row">Last price</th><td>123,086.16</td><td>$350.84</td></tr>
+					<tr><th scope="row">Logarithmic</th><td>345,714.53</td><td>$587.97</td></tr>
+					<tr><th scope="row">Cubic</th><td>1,352,688.62</td><td>$1,163.05</td></tr>
+					<tr><th scope="row">Linear</th><td>1,465,915.30</td><td>$1,210.75</td></tr>
+					<tr><th scope="row">Quadratic</th><td>9,686,923.59</td><td>$3,112.38</td></tr>
+					<tr><th scope="row">GAM</th><td>24,021,708.12</td><td>$4,901.19</td></tr>
+				</tbody>
+			</table>
+		</div>
+		<p>The <strong>power law</strong> wins. Our exceedingly flexible GAM comes in dead last. And our cubic, despite being more flexible than both the linear and quadratic models, beats them both. So, how much flexibility is too much? It's difficult to tell by looking at the fitted curves alone.</p>
+		<p>Here's how our two best predictions stack up against the actual prices.</p>
+		<img class="chart" src="Modeling%20Eth/all%20crazy.png" alt="On the 472 validation days, the power law rises gradually while the last-price forecast stays at $1,426.25. Actual prices fluctuate around them." width="1600" height="930">
+		<p>What I find particularly amusing is that I came in second place by making the same prediction 472 times. So I tried this on three earlier stretches of 472 days apiece. Each time I fit the models using all the observations available up to the day before that stretch began. This is called <a href="https://otexts.com/fpp3/tscv.html">rolling-origin validation</a>.</p>
+		<p>Guess which prediction came in first all three times? The last observed price.</p>
 
-							<p>
-								As you can see, a logarithimic model does well to proivde a flexible fit while preserving its integrity. Logarithms are <u><i>monotonic</i></u> functions, and so this 
-								model will never predict negative price values. Further, it predicts the price will always increase, but will do so at a decreasing rate. This aligns with 
-								algorithimic trading theory. To keep going just a little further, since we just fit a logarithm, let's compare it with its inverse,
-								the exponential:
-							</p>
-							<center><img src="Modeling Eth/exponential.png" width="700" alt="" /></center>
+		<h2>New Year's Day, 2030</h2>
+		<p>Well, I did promise you a prediction. Let's take the winner of our most recent comparison, fit it to all 2,357 observations and plug in January 1, 2030. That's Day 5,046.</p>
+		<img class="chart" src="Modeling%20Eth/projection.png" alt="The power law fitted through December 13, 2023 projects $4,244.67 on January 1, 2030. The dashed line marks the projection." width="1600" height="930">
+		<p>According to our power law, one ETH would be worth <strong>$4,244.67</strong> on New Year's Day of 2030.</p>
+		<p>Before you go investing your life savings, remember how I called July 1, 2017 Day 479? Suppose I call it Day 1 instead. Same dates, same prices, same training and validation sets. Here's the catch. Going from Day 1 to Day 2 doubles the day number. Going from Day 479 to Day 480 barely changes it. Those two steps look very different once we take logarithms. In fact, with this small change, the logarithmic model wins our most recent comparison and its projection for New Year's Day is <strong>$2,120.58</strong>.</p>
+		<p>I've managed to cut my prediction in half by changing when I started counting. We've also asked a model we evaluated 472 days at a time to predict 2,211 days into the future. I'll let you decide how much faith to put in those 67 cents.</p>
+		<p>Invest responsibly.</p>
+		<p class="data-links"><a href="Modeling%20Eth/Modeling%20Eth.R" download>R code</a><a href="Modeling%20Eth/Updated_ETH.csv" download>ETH data</a><a href="Modeling%20Eth/validation.csv" download>All four comparisons</a><a href="blog.html">More on forecasting ETH</a></p>
+	</article>
+</main>
 
-							<p>
-								This model does well to provide the right amount of flexibility, but it assumes ETH price will increase at an increasing rate. As much as we'd like to believe this,
-								it is not how equities behave and so we must reject this assumption. 		
-								<br><br>
-								As a quick side note, we can fit a
-								<a href ="https://towardsdatascience.com/generalised-additive-models-6dfbedf1350a" target="_blank"> Generalized Additive Model (GAM) </a>
-								to leverage the power of <u><i>smoothing splines</i></u> and produce an exceedingly flexible model. 
-								As you'll see, this does really well at fitting the data.
-							</p>
-							<center><img src="Modeling Eth/gam.png" width="700" alt="" /></center>
-
-							<p>
-								A nearly a perfect fit. However, as discussed earlier, because this model is so flexibile, it will perform poorly when asked to predict into the future. 
-								To show this, here are all the models on one plot. Note, the more flexible models perform the worst when predicting future prices.
-							</p>
-							<center><img src="Modeling Eth/all crazy.png"  width="700" alt="" /></center>
-
-							<p>
-								To determine the best model analytically, we must first take a quick tangent to discuss a popular metric called
-								 <a href ="https://www.simplilearn.com/tutorials/statistics-tutorial/mean-squared-error#:~:text=The%20Mean%20Squared%20Error%20measures,it%20relates%20to%20a%20function." target="_blank"> Mean Sqaured Error (MSE) </a>.
-								Simply put, MSE tests how inaccurate a model is.
-								Eye-balling graphs can only get us so far, so we need a reliable metric to quantify inaccuracy - enter MSE. 
-								We will begin by fitting a few models to our <u><i>training set</i></u> - a set that contains the avgerage daily price for the first 80% of days.
-								We refer to the remaining 20% of days as the <u><i>test set</i></u>. To compute the MSE of a model,
-								we ask our models to <u>predict</u> the remaining 20% of data and then <u>compare</u> that <u>prediction</u> to the <u>actual</u> observed data in the test set. 
-								This is the metric we'll use to quantify how inaccurate our models are. Considering the table below, the model with the lowest MSE is the one that best fits the test data.
-							</p>
-
-							<center><img src="Modeling Eth/mse table.png" width="300" alt="" /></center>
-
-							<p>	The best model is revealed as a Logarithmic Regression model. Here it is again:</p>
-							<center><img src="Modeling Eth/final log.png" width="700" alt="" /></center>
-
-							<p>So, according to our optimal model, Ethereum will be priced at $2751,36 on New Year's Day of the year 2030. Invest responsibly.</p>
-						</div>
-					</div>
-
-				<!-- Footer -->
+<!-- Footer -->
 				<footer id="footer">
 					<div class="inner">
 						<section>
@@ -143,7 +138,6 @@
 					</div>
 				</footer>
 
-			</div>
 
 		<!-- Scripts -->
 			<script src="assets/js/jquery.min.js"></script>
