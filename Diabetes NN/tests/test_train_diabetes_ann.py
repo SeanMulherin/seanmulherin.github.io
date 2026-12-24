@@ -13,7 +13,7 @@ SPEC.loader.exec_module(train_diabetes_ann)
 
 
 class DiabetesAnnTrainingTests(unittest.TestCase):
-    def test_binary_target_marks_prediabetes_and_diabetes_as_high_risk(self):
+    def test_binary_target_marks_prediabetes_and_diabetes_as_positive(self):
         values = pd.Series([0.0, 1.0, 2.0])
         self.assertEqual(train_diabetes_ann.make_binary_target(values).tolist(), [0, 1, 1])
 

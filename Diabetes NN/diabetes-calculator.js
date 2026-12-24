@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const MODEL_URL = "Diabetes%20NN/diabetes_ann_model.json";
+  const MODEL_URL = "Diabetes%20NN/diabetes_ann_model.json?v=2";
   const BINARY_CONTROLS = {
     HighBP: { name: "hyp", yesId: "hypY" },
     HighChol: { name: "Hchol", yesId: "HcholY" },
@@ -65,7 +65,7 @@
     const control = BINARY_CONTROLS[featureName];
     const selected = document.querySelector(`input[name="${control.name}"]:checked`);
     if (!selected) {
-      throw new Error("Please answer every yes/no question before submitting.");
+      throw new Error("Please select an answer for each of the first 14 questions.");
     }
     return selected.id === control.yesId ? 1 : 0;
   }
@@ -124,7 +124,7 @@
   function renderResult(message, isError) {
     const output = document.getElementById("output");
     output.className = isError ? "calculator-output calculator-output-error" : "calculator-output";
-    output.innerHTML = message;
+    output.textContent = message;
   }
 
   async function loadModel() {
@@ -153,13 +153,13 @@
         throw new Error("The model is still loading. Try again in a moment.");
       }
       const probability = predictProbability(collectFeatures());
-      const highRisk = probability >= modelArtifact.threshold.value;
-      const label = highRisk ? "high" : "low";
+      const cutoff = modelArtifact.threshold.value;
+      const positive = probability >= cutoff;
+      const label = positive ? modelArtifact.positive_class : modelArtifact.negative_class;
       renderResult(
-        `Estimated calibrated high-risk probability: <strong>${formatPercent(probability)}</strong>. ` +
-          `Using the model's sensitivity-first threshold of ` +
-          `<strong>${formatPercent(modelArtifact.threshold.value)}</strong>, this profile is classified as ` +
-          `<strong>${label} risk</strong>.`,
+        `For this profile, the estimated probability of reporting prediabetes or diabetes is ${formatPercent(probability)}. ` +
+          `Using a cutoff of about ${formatPercent(cutoff)}, I'd put this profile in group ${positive ? 1 : 0} (${label}). ` +
+          "This score cannot diagnose diabetes or predict who will develop it.",
         false
       );
     } catch (error) {
@@ -169,9 +169,13 @@
 
   document.addEventListener("DOMContentLoaded", async () => {
     ["bmi", "income", "edu", "phys_ill", "gen_health", "men_health", "age"].forEach(updateSliderValue);
-    document.getElementById("diabetesCalculator")?.addEventListener("submit", onSubmit);
+    const form = document.getElementById("diabetesCalculator");
+    if (!form) return;
+    form.addEventListener("submit", onSubmit);
     try {
       await loadModel();
+      form.addEventListener("input", () => renderResult("", false));
+      form.querySelector('button[type="submit"]').disabled = false;
     } catch (error) {
       renderResult(error.message, true);
     }

@@ -1,12 +1,34 @@
 <!DOCTYPE HTML>
 <html>
 		<head>
-			<title>Artificial Neural Network</title>
+		<title>An Artificial Neural Network Approach to Classifying Self-Reported Prediabetes and Diabetes Status</title>
 			<meta charset="utf-8" />
 			<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
 					<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 	<link rel="stylesheet" href="assets/css/main.css" />
-			<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
+		<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
+		<style>
+			#main > .inner { max-width: 52rem; margin: 0 auto; padding-top: 2.5rem; }
+			#main [id^="note"] { scroll-margin-top: 8rem; }
+			#main .network-figure { max-width: 45rem; margin-inline: auto; }
+			@media (max-width: 736px) {
+				#main { padding-inline: 1.1rem; }
+				#main code { overflow-wrap: anywhere; }
+			}
+			#main mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .45em 0; }
+			#main pre code { background: #33475b; color: white; }
+			#main .network-figure { margin-bottom: 1.5em; overflow-x: auto; }
+			#main .network-figure img { display: block; width: 100%; }
+			#main .article-title { text-wrap: balance; }
+			#main .slidecontainer p { margin-bottom: .65em; }
+			#main input[type="range"] { width: 100%; }
+			#main .calculator-value { margin-bottom: 1.5em; }
+			@media (max-width: 600px) {
+				#main .article-title { font-size: 1.65em; }
+				#main blockquote { padding-left: 1em; }
+				#main mjx-container[display="true"] { font-size: 95% !important; }
+			}
+		</style>
 			<script id="MathJax-script" async
 				src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
 			</script>
@@ -30,62 +52,74 @@
 
   </div>
 </header>
-<br><hr/>
 <!-- ====== END CUSTOM SITE HEADER / NAVBAR ====== -->
 
 				<!-- Main -->
 					<div id="main">
 							<div class="inner">
-								<h1 class="article-title">An Artificial Neural Network Approach to Identifying Diabetes Risk Status</h1>
-								<span class="image main"><img src="Diabetes%20NN/plotnet.png" alt="" /></span>
-								<h4>December 8, 2023</h4>
-								<p>
-									Today's article is one meant to educate about neural networks and their inner workings.
-									I'll walk through the process of coding a neural network explaining the relevant math and concepts behind it, including powerful ideas such as
-									gradient descent and forward/backward propagation.
-									Neural networks are a complex topic so to help explain and understand the ideas, we will work through a classification problem.
-									Our task will be to classify people's risk of developing type 2 diabetes.
-								</p>
-
-									<hr>
-									<h2>A Metaphor on Sorting Big Data</h2>
-								<p>
-									To get a better idea of the complexity this requires, let's imagine skittles and a strainer. You have a MASSIVE bag containing hundreds of thousands of skittles and only one strainer
-									with only three holes in it - the idea being we need to sort these skittles into three different groups. You begin to pour your bag of skittles into the strainer to
-									separate them. Almost immediately, you notice issues with this process because the strainer is too constrictive and can't handle so many skittles. Some skittles get sorted through, but only
-								few at a time. While you are waiting for your skittles to slowly move through, you see another strainer. This one has ten holes in it and a brilliant idea pops into your head
-								- you place the strainer with ten holes atop the strainer with three holes and continue to pour the skittles into this stack of now two strainers. Note, we can say this <u><i>system</i></u>
-									of strainers has two <u><i>layers</i></u>. Your idea works! You notice the skittles are sorting through the <u><i>system</i></u> at a faster rate than when you had just the
-									one strainer. So, to further expedite this process and increase the <u><i>power</i></u> of your system, you go out to buy more strainers with more holes and add them
-									as additional <u><i>layers</i></u> to your <u><i>system</i></u>. This is one method to handle extremely large data sets, or <u><i>big data.</i></u>
-								</p>
-
-									<div class="media-center"><img src="Diabetes%20NN/strainer.jpg" width=300 alt="" /></div>
-									<blockquote><strong>Figure 1.</strong> A diagram to help visualize a popular sorting method often implemented to handle big data.</blockquote>
-
-									<hr>
-									<h2>The Data</h2>
-								<p>
-									Today's task is to identify a person's risk of developing type 2 diabetes, given some information about their biology and lifestyle.
-									As of 2019, 37.3 million Americans had been diagnosed with diabetes and 96 million had <u><i>prediabetes</i></u> - defined as having high risk of developing type 2 diabetes <sup>1</sup>.
-									Type 2 diabetes is a chronic disease that describes the body's difficulty in either producing or properly utilizing insulin. Insulin is produced and secreted by the pancreas to help break down
-									glucose (i.e. sugar) in the foods you eat. For this reason, people who have diabetes are much more likely to have abnormal levels of glucose in their bloodstream - this metric is commonly
-									referred to as <u><i>blood sugar levels</i></u>. If neglected, extremely high or extremely low blood sugar levels can lead to a multitude of health complications such as heart disease, kidney disease,
-									hearing loss, and cataracts, to name a few <sup>2</sup>. Type 2 diabetes is preventable and treatable. With proper nutrition, exercise, and lifestyle habits, people with type 2 diabetes
-									can function at high levels with minimal effects on their daily lives. Before we can implement corrective regimens, however, we must first be able to identify one's diabetes risk status.
-									The neural network we will build today lets us explore a screening-style estimate using CDC survey data.
-
-									<br><br>
-									The data set we will be using has been generously provided by the <a href="https://www.cdc.gov/brfss/annual_data/annual_2015.html" target="_blank"> Center for Disease Control and Prevention (CDC)</a>
-								as a part of their annual behavioral survey of Americans.
-								In this survey, people are asked questions about their biological health factors and lifestyle habits.
-								Specifically, we have 253, 680 people and 21 variables for each person. This makes for over 5 million values for our network to track.
-									Furthermore, to add to the complexity, many of these variables have two or more levels - meaning they have two or more possible values they can equal. For example, <i>General Health</i> ranges
-									from 1-5, whereas <i>Mental Health</i> ranges from 1-30. All the variables are either numeric, ordinal, or binary, and they all eventually need
-									to morph into a single output value: diabetes risk status. We will define diabetes risk status to hold one of two different values: low risk and high risk. <br>
-
-									The variables in our data are as follows: <br><br>
-								</p>
+							<h1 class="article-title">An Artificial Neural Network Approach to Classifying Self-Reported Prediabetes and Diabetes Status</h1>
+							<div class="network-figure">
+								<img src="Diabetes%20NN/calculator-network.svg" alt="The calculator takes 21 inputs, passes them through hidden layers of 12 and 6 nodes, and produces one score.">
+							</div>
+							<blockquote><strong>Figure 1.</strong> The neural network behind the calculator at the end of this article. Each line connects two nodes. I've left the bias terms out of the picture.</blockquote>
+							<h4>December 8, 2023 &middot; Updated December 2026</h4>
+							<p>
+								Today's article is all about neural networks and their inner workings.
+								I'll walk through the process of coding a neural network, explaining the relevant math and concepts behind it, including gradient descent and forward and backward propagation.
+								Neural networks are a complex topic, so to help us understand the ideas, we'll work through a classification problem.
+</p>
+							<p>
+								Let's say I give you someone's answers to 21 questions on a health survey and keep their answer to one last question to myself.
+								Given the other 21 answers, can you tell me whether this person reported having been told they had prediabetes or diabetes?
+</p>
+							<hr>
+							<h2>A Metaphor on Sorting Skittles</h2>
+							<p>
+								Let's imagine you have a MASSIVE bag of Skittles. To make my life a little easier, let's also imagine there are only red and green Skittles in the bag.
+								I reach in, pull out two at a time and ask you to sort each pair into one of two groups. If they're the same color, put them in the first group. If they're different colors, put them in the second.
+								Easy enough, right?
+</p>
+							<p>
+								Now, let's assign a value of 1 to red and 0 to green. If you add the two values together, what sums would you be looking for?
+								Two green Skittles give us 0, two red Skittles give us 2, and one of each gives us 1.
+								Notice the two sums we want to group together are on opposite sides of 1. Where would you draw a single cutoff to separate them?
+</p>
+							<p>
+								Here's one way around this. Have one person check for two green Skittles and another check for two red Skittles.
+								If either person says yes, the colors match. Each person tackled a simpler question. I combined their answers to solve the original problem.
+								Keep this idea in mind when we get to the <u><i>hidden layer</i></u>. Adding layers gives us more ways to combine information, though each additional layer also gives the computer more work to do.
+</p>
+							<hr>
+							<h2>The Data</h2>
+							<p>
+								In 2019, the CDC estimated that 37.3 million people in the U.S. had diabetes, including both diagnosed and undiagnosed cases.
+								An estimated 96 million U.S. adults had <u><i>prediabetes</i></u>, meaning their blood sugar levels were elevated but below the threshold for a diabetes diagnosis.<sup><a href="#note1">1</a></sup>
+</p>
+							<p>
+								What does insulin have to do with all of this? Your pancreas produces insulin, a hormone that helps glucose move from your bloodstream into your cells to be used for energy.
+								With type 2 diabetes, cells don't respond to insulin as well as they should. Over time, high blood sugar can damage the heart, kidneys and eyes.
+								People with prediabetes can often prevent or delay the onset of type 2 diabetes.<sup><a href="#note2">2</a></sup>
+</p>
+							<p>
+								The data set we'll be using is a <a href="https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset">cleaned version</a> of the
+								<a href="https://www.cdc.gov/brfss/annual_data/annual_2015.html">2015 Behavioral Risk Factor Surveillance System</a> survey conducted by the Centers for Disease Control and Prevention (CDC) and its partners.
+								Specifically, we have 253,680 survey responses and 21 predictors for each respondent. This makes for over 5 million input values!
+								For example, <i>General Health</i> ranges from 1 to 5, whereas <i>Mental Health</i> ranges from 0 to 30 days.
+</p>
+							<p>
+								Now, remember that last question I kept to myself? The <a href="https://www.cdc.gov/brfss/annual_data/2015/pdf/codebook15_llcp.pdf#page=21">survey</a> asked whether respondents had ever been told they had diabetes.
+								The cleaned data set records three possible values for <code>Diabetes_012</code>. For this exercise I'll combine two of them to give us a binary response, \(y\).
+</p>
+							<ul>
+								<li>\(y=0\) &mdash; Respondents who reported neither condition or reported diabetes only during pregnancy (213,703 in all).</li>
+								<li>\(y=1\) &mdash; Reported prediabetes (4,631) or diabetes (35,346), for a total of 39,977.</li>
+							</ul>
+							<p>
+								There's an important distinction here. We have one survey per respondent. We don't know who went on to develop diabetes, and this question doesn't distinguish type 1 from type 2.
+								All we're trying to do is predict which of the two groups a respondent fell into at the time of the survey.
+</p>
+							<p>The 21 predictors in our data are as follows.
+</p>
 										<div class="table-wrapper">
 										<table class="alt">
 											<thead>
@@ -97,27 +131,27 @@
 											<tbody>
 												<tr>
 													<td>Income</td>
-													<td>Level of Income | Numeric (1-8)</td>
+													<td>Annual household income | Ordinal (1-8)</td>
 												</tr>
 												<tr>
 													<td>Education</td>
-													<td>Level of Education | Numeric (1-6)</td>
+													<td>Level of education | Ordinal (1-6)</td>
 												</tr>
 												<tr>
-													<td>Age	</td>
-													<td>Age Category | Numeric (1-13)	</td>
+													<td>Age</td>
+													<td>Age category | Ordinal (1-13)</td>
 												</tr>
 												<tr>
-													<td>Sex	</td>
-													<td>Binary (Male/Female)	</td>
+													<td>Sex</td>
+													<td>Binary (Male/Female)</td>
 												</tr>
 												<tr>
-													<td>Diff Walk	</td>
-													<td>Difficulty walking or climbing stairs | Binary (Yes/No)</td>
+													<td>Diff Walk</td>
+													<td>Serious difficulty walking or climbing stairs | Binary (Yes/No)</td>
 												</tr>
 												<tr>
-													<td>Physical health	</td>
-													<td>The number of days in the past month they've experienced physical illness and injury | Numeric (0-30)</td>
+													<td>Physical health</td>
+													<td>Days in the past 30 when physical health was poor | Numeric (0-30)</td>
 												</tr>
 												<tr>
 													<td>Any Healthcare</td>
@@ -129,19 +163,19 @@
 												</tr>
 												<tr>
 													<td>General Health</td>
-													<td>Their personal ranking of their general health | Ordinal (1-5)	</td>
+													<td>Their personal ranking of their general health | Ordinal (1-5)</td>
 												</tr>
 												<tr>
 													<td>Mental Health</td>
-													<td>The number of days in the past month they've experienced feelings of stress, depression, and problems with emotions | Numeric (0-30)</td>
+													<td>Days in the past 30 when mental health was poor | Numeric (0-30)</td>
 												</tr>
 												<tr>
 													<td>Hypertension</td>
-													<td>High Blood Pressure | Binary (Yes/No)</td>
+													<td>Ever told they had high blood pressure, excluding pregnancy-only or borderline high blood pressure | Binary (Yes/No)</td>
 												</tr>
 												<tr>
 													<td>High Cholesterol</td>
-													<td>Binary (Yes/No)</td>
+													<td>Ever told they had high cholesterol | Binary (Yes/No)</td>
 												</tr>
 												<tr>
 													<td>Cholesterol Check</td>
@@ -160,16 +194,16 @@
 													<td>Binary (Yes/No)</td>
 												</tr>
 												<tr>
-													<td>Heart Disease/Attack	</td>
+													<td>Heart Disease/Attack</td>
 													<td>Has had coronary heart disease (CHD) or myocardial infarction (MI) | Binary (Yes/No)</td>
 												</tr>
 												<tr>
 													<td>Physical Activity</td>
-													<td>Has been physically active in the past 30 days | Binary (Yes/No)</td>
+													<td>Exercise or physical activity outside of regular job duties in the past month | Binary (Yes/No)</td>
 												</tr>
 												<tr>
 													<td>Fruits</td>
-													<td>Consumes fruit at least once a day | Binary (Yes/No)</td>
+													<td>Consumes fruit or 100% fruit juice at least once a day | Binary (Yes/No)</td>
 												</tr>
 												<tr>
 													<td>Veggies</td>
@@ -181,241 +215,251 @@
 												</tr>
 												</tbody>
 											</table>
-											<p>This level of complexity and the classification nature of this research question make neural networks a suitable method.</p>
+											<p>We'll use a neural network for this exercise. If you've studied logistic regression, you may have already thought of another way to approach this problem.</p>
 										</div>
 
 
 									<hr>
-									<h2>Artificial Neural Networks</h2>
-								<p>
-									An artificial neural network is a classification algorithm setup in such a way as to artificially mimic the human brain. A brain's neural network is a web of interconnected neurons (aka nodes)
-									that are activated only when deemed relevant to particular information.
-									Nodes are connected by message pathways; these pathways will strengthen or weaken depending on their relevance.
-									As a simple example, let's say node 1 is good at identifying animals and
-									node 2 is good at identifying ice cream flavors. If you were to sit down and watch The Lion King, node 1 will be much more active than node 2. You
-									can get a sense of how complex this web becomes when you consider all the animals that exist and the often subtle differences between them. It is so complex, in fact, there are approximately 100
-									billion neurons in the human brain<sup>3</sup>. <br><br>
-
-									In our diabetes example, to sort 253, 680 observations we will code a <i>system</i> with three <i>layers</i>. The first layer is called the <u><i>input layer</i></u> and will take in
-									all 21 variables for each individual person. The second layer is considered to be a <u><i>hidden layer</i></u>. The final layer is the <u><i>output layer</i></u>
-									and will sort the last hidden layer into 2 groups (diabetes risk status). Any layer that is between the input and output layers are considered hidden layers. If a neural network has many
-									hidden layers, it is considered to be a <u><i>deep neural network</i></u>.<br><br>
-								</p>
-
-									<div class="media-center"><img src="Diabetes%20NN/nn1.jpg" height=600 width=900 alt="" /></div>
-								<blockquote>
-									<strong>Figure 2.</strong> A diagram portraying the general structure of an artificial neural network. The orange circles are nodes which are analogous to
-									neurons in the brain. The red-orange lines represent the information pathways between nodes. The thickness of each line symbolizes the relevance of the connection -
-									as thickness increases, relevance increases.
-								</blockquote>
-
-								<p>Consider the neural network diagram above. The task of this neural network is to identify what is shown in the picture. The picture acts as the data we input into our model.
-								Nodes are named \(n_1, n_2,..., n_{13}\). Let's say we have perfect knowledge of how this network functions, and so we know \(n_6\) is exceptional at identifying living organisms,
-								\(n_8\) specializes in identifying animals, \(n_{12}\): mammals, and \(n_{13}\): lions. You can pretend the other nodes are relevant to whatever you'd like. For example, maybe \(n_1\) is good at identifying
-								ice cream, and \(n_2\) is exceptional at identifying music, and so on. <br><br>
-
-								The process of feeding information through the network is referred to as <u><i>propagation</i></u>.
-								This system of intercommunicating nodes that activate/deactivate depending on their relevance leverages the power
-								of harmonizing specialization and collaboration. This enables computers to work efficiently and with precision.</p>
-
-									<hr>
-									<h2>Mathematical Underpinnings</h2>
-								<p>
-								In this section, I will delve into the mathematics behind artificial neural networks. I will try my best to foster a tangible and friendly logical flow. However, it is a
-								rather advanced topic so I'm going to articulate under the assumption that you have prerequisite knowledge in the fundamentals of calculus and linear algebra. If you don't have this knowledge, that's okay! There are many online resources
-								if you are interested in learning. I've posted a guide to the topics you need to know, along with didactic video links in the appendix<sup>4</sup>.
-								Okay, let's jump in!<br><br>
-								</p>
-
-									<div class="media-center"><img src="Diabetes%20NN/nn2.jpg" height=500 width=500 alt="" /></div>
-								<blockquote>
-										<strong>Figure 3. </strong>A diagram portraying the concepts of weight values used in neural networks. Subscripts specify node numbers.
-										Superscripts specify layer numbers.
-								</blockquote>
-								<p>
-									The first thing to understand is that each node communicates information via 'pathways' using weight values, \(W^{(i)}\), where \(i\) represents the layer. These weights range from (0, 1), exclusive. The greater the weight, the more important/relevant
-									the pathway. Each pathway is expressed as a vector of weights. The length of these weight vectors depend on the number of nodes from one layer to the next. Consider the diagram above. Notice layer 1 has
-									three nodes and layer 2 has two nodes. This means that there are 6 unique weight vectors containing 'information' in the form of real-numbered values ranging from (0, 1). The key is to optimize these values.
-									In optimizing weight values, we optimize the transfer of information.
-								We'll use partial derivatives to help us accomplish this in an algorithm called <u><i>gradient descent</i></u>, but more on that later. Since weights transfer information through the network, it makes sense
-								the first weight matrix \(W^{(1)}\) directly involves the data we input \(X\). Thus, the output of our model \(z^{(i)}\) after transferring information from layer 1 to layer 2 is expressed as follows:
-								$$z^{(2)} = XW^{(1)}$$
-
-								The next thing to understand is that each node has an activation function \(f(x)\). This function controls each node's magnitude of importance (i.e. weights). There are a few different activation functions
-									that are used in neural networks, the two most common are the <i>Sigmoid function</i> and the <i>ReLU function</i>. Today, we will use the Sigmoid function because
-								it is taught in a typical algebra course and thus more well known. Recall the <a href="https://www.desmos.com/calculator/9dhmdjvx7n" target="_blank"> Sigmoid function</a> is an s-shaped curve
-								that squishes real-numbered outputs such that the range is (0, 1), exclusive. This helps standardize the weight values. Each output matrix  \(z^{(i)}\)  is inputted into this activation function to recalculate
-									and readjust weights at each layer of the network. We name this new output \(a^{(i)}\) to specify that it is the newly activated weights. Here it is mathematically:
-								</p>
-									$$f(x) = \frac{1}{1 + e^{-x}}$$
-									$$a^{(2)} = f(z^{(2)})$$
-
-								<p>
-									Now that we understand the idea of weights, and how an activation function controls weights, we'll talk about bias terms, \(B^{(i)}\).
-									Each and every node, except in the input layer, has a bias term. You can also think about it as each node that receives information has a bias term.
-								These terms, similar to weights, are real-numbered values ranging (0, 1), exclusive. The difference being, instead of transferring information via pathways,
-									bias terms transfer misinformation, or <u><i>error</i></u>. Including an error term as a part of every 'message' from one node to the next is our way to
-									acknowledge the unavoidable uncertainty in the information propagated through our network. In essence, we are teaching the model humility. Mathematically,
-									to include bias in our model, we simply add this bias matrix to the output matrix  \(z^{(i)}\), as follows:
-								</p>
-									$$z^{(2)} = XW^{(1)}+JB^{(1)^{T}}$$
-								<blockquote>
-									There's some linear algebraic manipulation to make matrix dimensions compatible. Specifically, we take the dot product of the transpose of the bias matrix
-									\(B^{(i)^{T}}\) with matrix of ones \(J=[1, 1,..., 1]\).
-								</blockquote>
-
-								<p>
-									We continue this process until we reach the output layer. Once we reach the final output layer, the activation matrix is called the predicted output \(\hat{y}\). If we have only
-									one hidden layer, then the entire <u><i>forward propagation</i></u> is expressed mathematically as follows:
-								</p>
-									$$z^{(2)} = XW^{(1)}$$
-								$$a^{(2)} = f(z^{(2)})$$
-								$$z^{(3)} = a^{(2)}W^{(2)}+JB^{(2)^{T}}$$
-								$$a^{(3)} = f(z^{(3)})$$
-								$$\hat{y} = a^{(3)}$$
-
-								<p>
-									Okay, now it's time to focus on <u><i>backward propagation</i></u> - the process of feeding information backwards through our model. This is where the gradient descent algorithm
-									comes into play. First let's talk about the loss function \(L\):
-								</p>
-									$$(1)\;\;\; L = \sum (y - \hat{y})^2$$
-								$$(2)\;\;\; L = (y - \hat{y})(y - \hat{y})^{T} $$
-									<div class="equation-center">\((3)\;\;\; L = (y - Xw)(y - Xw)^{T} \) , where \(w = [W^{(1)}, W^{(2)},...,W^{(i)}] \)</div>
-								<blockquote>(1), (2), and (3) are mathematically equivalent. (1) uses sigma notation whereas (2) and (3) use matrix notation.
-									(3) substitutes \(\hat{y}\) for \(Xw\). Since data frames are inherently matrices, we will use (3) in our coding algorithm.
-								</blockquote>
-
-								<p>
-									This function will look familiar if you've taken an introductory statistics course. It is simply the sum of squared error between the actual output \(y\) and the predicted output \(\hat{y}\).
-									We will implement this loss function to calculate the model's accuracy after forward propagation and before backward propagation. When the loss function is minimized, the propagation process
-									stops and the model is optimized. The way we minimize the loss function is by implementing the gradient descent algorithm:
-								</p>
-								<blockquote>
-										<strong>Gradient Descent Algorithm Metaphor.</strong> Imagine you are standing atop a mountain peak and wish to descend. You are blind so you cannot see the best way down and instead
-									have to feel around you to determine which way descends the fastest, (in other words, which direction has the steepest slope). Once you identify the direction of steepest descent, you
-									take one step in that direction. You repeat this process of feeling around, identifying the correct direction to move in, and taking a step in that direction. You repeat this process
-									until you reach a point at which you can no longer identify a descending slope, signifying you are at the lowest point and have successfully descended.
-								</blockquote>
-								<p>
-									Mathematically, to find the direction of steepest descent, we take the partial derivative of the loss function \(L\) with respect to weights \(W^{(i)}\)
-									and biases \(B^{(i)}\) as follows:
-								</p>
-								$$(4)\;\;\;\; L = (y - Xw)(y - Xw)^{T} $$
-								$$(5)\;\;\;\; L = y^{T}y - 2w^{T}X^{T}y + w^{T}X^{T}Xw $$
-								$$(6)\;\;\;\; \frac{\partial L}{\partial w} = -2X^{T}y + 2X^{T}Xw $$
-								<blockquote>(4) is rewritten for convenience. (5) is the result of binomial expansion with matrix notation. (6) is the result of taking the partial derivative of (5).</blockquote>
-								<p>
-									Equation (6) calculates the direction of steepest descent. So now we need to 'take a step' in that direction. We use the <u><i>learning rate</i></u> \(\lambda\) to accomplish this. Recall
-									that weights represent information, so in specifying a learning rate we specify how 'big of a step' we take in the direction of \(\frac{\partial L}{\partial w}\). Here's the math:
-								</p>
-								$$ \Delta{F}(w) = \frac{\partial L}{\partial w} = [\frac{\partial L }{\partial W^{(1)}}, \frac{\partial L }{\partial W^{(2)}}, ..., \frac{\partial L }{\partial W^{(i)}}] $$
-								$$ w_{(i+1)} = w_i - \lambda\Delta{F}(w_i) $$
-
-								<p>
-									Where \(\Delta{F}(w_i)\) symbolizes the direction of steepest descent for step \(i\), and \(w_{(i+1)}\) symbolizes the upcoming step, where we take the current location \(w_i\) and descend toward
-										\(\Delta{F}(w_i)\) at a rate of \(\lambda\). Note, for further detail, the partial derivatives for each weight matrix are expressed as follows:
-								</p>
-
-								$$\frac{\partial L }{\partial W^{(i)}} = a^{(i)^T}(-(y-\hat{y}) \odot f'(z^{(i+1)}) = a^{(i)^T} \delta_{i+1}$$
-
-								<p>
-									Okay, that's the end of backward propagation! To summarize, we start with the loss function calculated at the very end of forward propagation, then work backwards \(W^{(i)}, W^{(i-1)},W^{(i-2)},...,W^{(1)}\)
-									finding the partial derivatives to optimize each layer's weights. The process of forward and backward propagation repeats until the weights and biases are optimized, resulting in the loss function being minimized,
-									to finally halt the algorithm. Finally, once we have our optimal weights \(w = [W^{(1)}, W^{(2)},...,W^{(i)}] \) we push the data through our network one last time to predict the output \(\hat{y}\):
-								</p>
-								$$ 	z^{(2)} = XW^{(2)}	$$
-								$$	a^{(2)} = f(z^{(2)})	$$
-								$$ 	z^{(3)} = a^{(2)}W^{(3)}	$$
-								$$	a^{(3)} = f(z^{(3)})	$$
-								$$ 	z^{(4)} = a^{(3)}W^{(4)}	$$
-								$$	a^{(4)} = f(z^{(4)})	$$
-								$$...$$
-								$$  z^{(i)} = a^{(i-1)}W^{(i)} $$
-								$$  \hat{y} = f(z^{(i)}) $$
+							<h2>Artificial Neural Networks</h2>
+							<p>
+								An artificial neural network is a collection of interconnected <u><i>nodes</i></u>, loosely inspired by neurons in the brain.
+								We can use neural networks for classification, as we'll do today, or for regression, say, to predict a house's selling price.
+								To give you some idea of the difference in scale, one estimate puts the number of neurons in the human brain at roughly 86 billion.<sup><a href="#note3">3</a></sup>
+								We're going to get by with considerably fewer!
+</p>
+							<p>
+								In our diabetes example, we'll code a <i>system</i> with three layers in R. The first is called the <u><i>input layer</i></u> and takes in all 21 predictors for each person.
+								The second is a <u><i>hidden layer</i></u> with three nodes. The final layer is the <u><i>output layer</i></u> and has just one node.
+								Any layer between the input and output layers is considered a hidden layer.
+								The calculator in Figure 1 has two hidden layers. I'll stick with one while we work through the math so we can follow each and every step.
+</p>
+							<div class="media-center"><img src="Diabetes%20NN/nn1.jpg" width="900" alt="A toy network combines six inputs in two hidden layers to classify a picture of a lion."></div>
+							<blockquote>
+								<strong>Figure 2.</strong> A diagram portraying the general structure of an artificial neural network.
+								The orange circles are nodes. The thicker lines highlight one possible route through this example.
+							</blockquote>
+							<p>
+								Consider the neural network diagram above. Let's say you're watching <i>The Lion King</i> and we pause the movie here.
+								How did you know you were looking at a lion? Maybe you noticed the shape of the ears, the nose and the eyes.
+								Now imagine that in our diagram, nodes \(n_7\) through \(n_{10}\) respond to different patterns in the picture.
+								Nodes \(n_{11}\) and \(n_{12}\) combine those responses, and \(n_{13}\) gives us a score for “lion.”
+</p>
+							<p>
+								I'm taking quite a bit of liberty here in assigning jobs to nodes. In practice, several nodes may work together to pick up on a pattern, and a single node may contribute to several patterns.
+								The process of feeding information through the network from left to right is referred to as <u><i>forward propagation</i></u>.
+</p>
+							<hr>
+							<h2>Mathematical Underpinnings</h2>
+							<p>
+								In this section, I'll delve into the mathematics behind artificial neural networks. I'll try my best to keep things tangible.
+								I'm going to assume you have some familiarity with the fundamentals of calculus and linear algebra. If you don't, that's okay!
+								I've posted a couple of video links in the notes.<sup><a href="#note4">4</a></sup> Okay, let's jump in!
+</p>
+							<div class="media-center"><img src="Diabetes%20NN/nn2.jpg" width="500" alt="Three inputs connect to two hidden nodes through six weights. Two more weights connect the hidden nodes to a single output."></div>
+							<blockquote>
+								<strong>Figure 3.</strong> I've shrunk our example down to three inputs and two hidden nodes. In \(w_{ij}^{(1)}\), the subscripts tell us which node we're leaving and which node we're going to.
+								The superscript tells us which layer we're leaving.
+							</blockquote>
+							<p>
+								Notice layer 1 has three nodes and layer 2 has two nodes. How many lines do you see connecting the two layers?
+								Each of the six lines has one number associated with it, called a <u><i>weight</i></u>. Together they make up a \(3\times2\) weight matrix.
+</p>
+							$$
+							W^{(1)}=\begin{bmatrix}
+							w_{11}^{(1)} &amp; w_{12}^{(1)}\\
+							w_{21}^{(1)} &amp; w_{22}^{(1)}\\
+							w_{31}^{(1)} &amp; w_{32}^{(1)}
+							\end{bmatrix}
+							$$
+							<p>
+								Let's follow just the first column. Multiply each input by its corresponding weight, add the three products together and tack on a <u><i>bias</i></u>, \(b_1^{(1)}\).
+								If you've taken a regression course, this last term should look an awful lot like an intercept.
+</p>
+							$$z_1^{(2)}=\sum_{j=1}^3 x_j w_{j1}^{(1)}+b_1^{(1)}.$$
+							<p>
+								Suppose our inputs are \(2,1,3\), our weights are \(1,-2,0.5\) and our bias is \(-1\). What gets passed along to the first hidden node?
+</p>
+							$$2(1)+1(-2)+3(0.5)-1=0.5.$$
+							<p>
+								Weights and biases can take on any real value. If I change just the bias to 0, our answer jumps to 1.5.
+								Notice also that the largest weight in absolute value is attached to the second input. Can we conclude that this is the most important variable in the entire network?
+								We haven't even looked at the second column yet! The scale of the inputs and what happens in subsequent layers matter as well.
+</p>
+							<p>
+								The next thing to understand is the <u><i>activation function</i></u>. Today, we'll use the sigmoid function, an S-shaped curve that takes a real number and squishes it into the interval \((0,1)\).
+</p>
+							$$\sigma(z)=\frac{1}{1+e^{-z}}.$$
+							<p>
+								Plugging in our answer from above, we get \(\sigma(0.5)\approx0.6225\). This is the first node's <u><i>activation</i></u>.
+								All six weights are exactly where we left them. We'll adjust those later.
+</p>
+							<h3>Forward Propagation</h3>
+							<p>
+								Now let's do this for everybody at once. Let \(X\) be a matrix with \(n\) rows, one for each person, and a column for each predictor.
+								We'll use \(\mathbf{1}\), a column of \(n\) ones, to add the same bias vector to each row.
+								Here is the entire forward pass for one hidden layer, applying the sigmoid function to each entry.
+</p>
+							$$Z^{(2)}=XW^{(1)}+\mathbf{1}(b^{(1)})^T$$
+							$$A^{(2)}=\sigma(Z^{(2)})$$
+							$$Z^{(3)}=A^{(2)}W^{(2)}+\mathbf{1}(b^{(2)})^T$$
+							$$\hat y=\sigma(Z^{(3)})$$
+							<p>
+								Back to our survey. With 21 predictors and three hidden nodes, \(W^{(1)}\) is \(21\times3\) and \(W^{(2)}\) is \(3\times1\).
+								See if you can work out the dimensions of \(\hat y\) before reading on.
+								You should end up with an \(n\times1\) column vector, one score per respondent.
+</p>
+							<h3>Backward Propagation</h3>
+							<p>
+								Okay, how far off were we? For the R example, I'll use half the mean squared error as my <u><i>loss function</i></u>.
+								The reason for the \(\frac12\) will become apparent when we take the derivative.
+</p>
+							$$L=\frac{1}{2n}\sum_{i=1}^n(\hat y_i-y_i)^2$$
+							$$L=\frac{1}{2n}(\hat y-y)^T(\hat y-y).$$
+							<p>
+								These two expressions are equivalent. Notice we get a single number when we multiply a \(1\times n\) row by an \(n\times1\) column.
+								Suppose \(y_i=1\) and we move our prediction from 0.6 to 0.9. Using a cutoff of 0.5, we classified this person correctly both times.
+								Our loss decreased even though our accuracy stayed the same.
+</p>
+							<p>
+								What I'd like to know now is how much the loss would change if I nudged any one of our weights or biases.
+								This is where <u><i>backpropagation</i></u> comes into play. We'll use the chain rule to work our way backwards through the calculations we just made.
+								Recall that \(\sigma'(z)=\sigma(z)(1-\sigma(z))\).
+</p>
+							<p>
+								Let's start at the output. The derivative of the squared term gives us a 2, which cancels out that \(\frac12\) from earlier.
+								Let \(\delta^{(3)}\) denote the derivative of the loss with respect to \(Z^{(3)}\). The symbol \(\odot\) means we multiply corresponding entries.
+</p>
+							$$\delta^{(3)}=\frac{\hat y-y}{n}\odot\sigma'(Z^{(3)})$$
+							<p>
+								Now, how did the output get its information? From the hidden layer, by way of \(W^{(2)}\).
+								Multiplying by its transpose takes us back to the three hidden nodes. We then account for each node's sigmoid derivative.
+</p>
+							$$\delta^{(2)}=\left[\delta^{(3)}(W^{(2)})^T\right]\odot\sigma'(Z^{(2)}).$$
+							<p>
+								We have everything we need to calculate the gradients. For each set of weights, multiply the transpose of what went into the layer by the corresponding delta.
+								For each bias, sum the appropriate column of that delta over all \(n\) respondents.
+</p>
+							$$\frac{\partial L}{\partial W^{(2)}}=(A^{(2)})^T\delta^{(3)}$$
+							$$\frac{\partial L}{\partial b^{(2)}}=(\delta^{(3)})^T\mathbf{1}$$
+							$$\frac{\partial L}{\partial W^{(1)}}=X^T\delta^{(2)}$$
+							$$\frac{\partial L}{\partial b^{(1)}}=(\delta^{(2)})^T\mathbf{1}$$
+							<h3>Gradient Descent</h3>
+							<blockquote>
+								Imagine you're standing on the side of a mountain in a thick fog and wish to descend.
+								You feel around you to determine which direction descends the fastest, take one step in that direction and repeat the process.
+								Now, let's say you find yourself at the bottom of a little valley. Can you say for sure you're at the lowest point on the entire mountain?
+							</blockquote>
+							<p>
+								Let \(\theta\) stand for all of our weights and biases. The gradient \(\nabla L\) points in the direction of steepest increase.
+								To head downhill, we take a step in the opposite direction. The <u><i>learning rate</i></u>, \(\lambda\), scales that step.
+</p>
+							$$\theta_{t+1}=\theta_t-\lambda\nabla L(\theta_t).$$
+							<p>
+								If we make the learning rate too big, we may overstep. Too small, and we may be on this mountain for quite some time.
+								Backpropagation gives us the gradients. Gradient descent uses them to update the weights and biases.
+								We'll repeat the process until we meet a stopping criterion. As with our little valley, there's no guarantee we've found the absolute minimum.
+</p>
 							<hr>
 							<h2>The Code</h2>
 							<p>
-								The code below is kept as an educational walk-through of forward and backward propagation. The live calculator later on this page uses the retrained
-								and exported sklearn model artifact, so its preprocessing, calibration, and threshold match the held-out evaluation table.
-							</p>
+								Okay, enough math. Let's code this thing! Download <a href="Diabetes%20NN/diabetes.csv" download>diabetes.csv</a> and set your working directory in R to the folder where you saved it.
+								For the sake of time, I'll randomly select 2,000 respondents and use them to illustrate the mechanics of training.
+								We're going to do this in base R.
+</p>
 							<h3>Forward Propagation</h3>
 							<p>
-								Recall, forward propagation is the process of information moving from the input layer to the output layer of an artificial neural network.
-								We set up this process by initializing weights \(W^{(i)}\) with randomly generated values. This enables us to further initialize the output
-								matrix \(z^{(i)}\) and activated values \(a^{(i)}\). It is okay to initialize with random guesses because through repeated forward and
-								backward propagation, these values will be adjusted and optimized as the loss function is minimized.
-								</p>
-								<pre>
-									<code style="background-color:#33475b;color:white">
-######### Activation Function #########
-sigmoid <- function(Z){
-	1/(1 + exp(-Z))
+								The first column contains our response. I'll standardize the other 21 columns, initialize the weights with small random values and start the biases at zero.
+								Two handy R functions here are <code>plogis</code>, our sigmoid function, and <code>sweep</code>, which lets us add a different bias to each column.
+								Go ahead and run the following code and take note of that last number.
+</p>
+							<pre><code># Run this from the folder containing diabetes.csv
+d &lt;- read.csv("diabetes.csv")
+set.seed(42)
+d &lt;- d[sample.int(nrow(d), 2000), ]
+X &lt;- scale(as.matrix(d[, -1]))
+Y &lt;- matrix(as.numeric(d$Diabetes_012 &gt; 0), ncol = 1)
+n &lt;- nrow(X)
+
+# Initialize the weights and biases
+W_1 &lt;- matrix(rnorm(21 * 3, sd = 0.2), 21, 3)
+W_2 &lt;- matrix(rnorm(3, sd = 0.2), 3, 1)
+b_1 &lt;- numeric(3)
+b_2 &lt;- 0
+
+# Forward propagation
+forward &lt;- function(X, W_1, b_1, W_2, b_2) {
+  Z_2 &lt;- sweep(X %*% W_1, 2, b_1, "+")
+  A_2 &lt;- plogis(Z_2)
+  Z_3 &lt;- A_2 %*% W_2 + b_2
+  list(A_2 = A_2, Y_hat = plogis(Z_3))
 }
 
-######### Forward Feed - Initializing #########
-W_1 <- matrix(runif(63), nrow = 21, ncol = 3)
-Z_2 <- X %*% W_1
-A_2 <- sigmoid(Z_2)
+fit &lt;- forward(X, W_1, b_1, W_2, b_2)
+mean((fit$Y_hat - Y)^2) / 2</code></pre>
+							<h3>Backward Propagation</h3>
+							<p>
+								Remember the derivative of our sigmoid function? Since we've already calculated the activations, we can use them again.
+								For example, the derivative at the output is <code>Y_hat * (1 - Y_hat)</code>.
+								We'll calculate all four gradients before changing a single weight or bias.
+</p>
+							<pre><code>learning_rate &lt;- 1
+max_iter &lt;- 2000
+tolerance &lt;- 1e-4
 
-W_2 <- matrix(runif(3), nrow = 3, ncol = 1)
-Z_3 <- A_2 %*% W_2
-Y_hat <- sigmoid(Z_3)
-									</code>
-								</pre>
-									<h3>Backward Propagation</h3>
-									<p>
-										Now that we have our matrices initialized, we can begin propagating forward and backward through the network, taking a step in the direction
-									of steepest descent each time. Recall, the learning rate controls how far we
-									move in the direction of steepest descent, or how big our 'step' is. If we make the learning rate too big (like 0.9) then our model will likely
-									trust the direction too much and 'overstep', leading the model off course; too small, and our model will require many propagation iterations
-									to be optimized, which would be computationally expensive. The convergence boolean controls the number of propagation iterations our model executes.
-									When weight values are optimized, the algorithm halts.
-									</p>
-								<pre>
-									<code style="background-color:#33475b;color:white">
-######### Partial Derivative of Activation Function  #########
-sigmoidprime <- function(z){
-	exp(-z)/((1 + exp(-z))^2)
+for (i in seq_len(max_iter)) {
+  A_2 &lt;- fit$A_2
+  Y_hat &lt;- fit$Y_hat
+
+  # Backward propagation
+  delta_3 &lt;- (Y_hat - Y) * Y_hat * (1 - Y_hat) / n
+  delta_2 &lt;- (delta_3 %*% t(W_2)) * A_2 * (1 - A_2)
+
+  dW_2 &lt;- t(A_2) %*% delta_3
+  db_2 &lt;- colSums(delta_3)
+  dW_1 &lt;- t(X) %*% delta_2
+  db_1 &lt;- colSums(delta_2)
+
+  # Check every component of the gradient
+  if (max(abs(c(dW_1, db_1, dW_2, db_2))) &lt; tolerance) break
+
+  # Gradient descent
+  W_1 &lt;- W_1 - learning_rate * dW_1
+  b_1 &lt;- b_1 - learning_rate * db_1
+  W_2 &lt;- W_2 - learning_rate * dW_2
+  b_2 &lt;- b_2 - learning_rate * db_2
+
+  fit &lt;- forward(X, W_1, b_1, W_2, b_2)
 }
 
-######### Gradient Descent #########
-learning_rate <- 0.01
-W_1_old <- matrix(rep(0, 63), nrow = 21, ncol = 3)
-converge <- FALSE
-while(!converge){
-  ## initialize weights, runs it through activation function, calculate y_hat
-  Z_2 <- X %*% W_1
-  A_2 <- sigmoid(Z_2)
-  Z_3 <- A_2 %*% W_2
-  Y_hat <- sigmoid(Z_3)
-
-  ## find gradient
-  delta_3 <- (-(Y - Y_hat) * sigmoidprime(Z_3))
-  djdw2 <- t(A_2) %*% delta_3
-  delta_2 <- delta_3 %*% t(W_2) * sigmoidprime(Z_2)
-  djdw1 <- t(X) %*% delta_2
-
-  ## update weights
-  W_1 <- W_1 - learning_rate * djdw1
-  W_2 <- W_2 - learning_rate * djdw2
-
-  ## determine convergence
-  w1round <- sum(round(W_1, 4))
-  w1round_old <- sum(round(W_1_old, 4))
-  if(w1round != w1round_old){
-    W_1_old <- W_1
-  }else{
-    converge = TRUE
-  }
-}</code>
-									</pre>
-									<hr>
+mean((fit$Y_hat - Y)^2) / 2</code></pre>
+							<p>
+								How does that last number compare with the one you got earlier? With the seed above, my loss went from 0.1302 to 0.0493.
+								We stop when every partial derivative is smaller than \(0.0001\) in absolute value or we've taken 2,000 steps, whichever comes first.
+								Both numbers you printed are losses on the same 2,000 people. To see how well a model does on people it hasn't seen before, we need to set some data aside.
+</p>
+							<hr>
 									<h2>Model Evaluation</h2>
 										<p>
-										The first version of this article reported roughly 84% accuracy, but that number was misleading because roughly 84.2% of this data set belongs to the low-risk class. In other words,
-										a model that always predicts low risk can look accurate while missing every high-risk case. I retrained the calculator model with a deterministic stratified train/calibration/test split,
-										oversampled the high-risk class inside the training split only, calibrated the output probabilities, and selected a screening-style threshold that prioritizes sensitivity.
-									</p>
+									The first version of this article reported roughly 84% accuracy. Sounds pretty good, right?
+									Well, suppose I ignored all 21 of your answers and guessed \(y=0\) every single time.
+									I'd be right about 84.2% of the time and miss all 39,977 respondents who reported prediabetes or diabetes.
+</p>
+								<p>
+									For the calculator, I went back to all 253,680 responses and split them into three groups, keeping the proportion of positive responses about the same in each.
+									I used 152,208 for training, 50,736 for calibration and choosing a cutoff, and the remaining 50,736 for testing.
+									I standardized the predictors using the training set and oversampled the positive class in that set only.
+</p>
+								<p>
+									Now take another look at Figure 1. The <a href="Diabetes%20NN/train_diabetes_ann.py">Python code for the calculator</a> uses two hidden layers with 12 and 6 nodes, respectively.
+									Each hidden node uses the rectified linear unit, \(\mathrm{ReLU}(z)=\max(0,z)\), and the output node uses the sigmoid function.
+									I used the Adam optimizer with a cross-entropy loss and an L2 penalty on the weights.<sup><a href="#note5">5</a></sup>
+</p>
+								<p>
+									Why set aside an entire group for calibration? After oversampling, half of the training examples had \(y=1\). In the original data, only about 16% did.
+									To put the scores back on the survey sample's probability scale, I fit a logistic regression of \(y\) on the log odds of the network's output using the calibration group.
+									I then looked for the cutoff with the highest precision among those that caught at least 80% of the positives in that group.
+									I rounded that cutoff to six decimal places (0.159029, or about 15.9%) for both the calculator and the evaluation. Here's how the calculator did on the test group.
+</p>
 									<div class="table-wrapper">
 										<table class="alt">
 											<thead>
@@ -450,7 +494,7 @@ while(!converge){
 													<td>0.106</td>
 												</tr>
 												<tr>
-													<td>Always-low baseline accuracy</td>
+										<td>Always predict 0 (baseline accuracy)</td>
 													<td>0.842</td>
 												</tr>
 												<tr>
@@ -461,24 +505,38 @@ while(!converge){
 										</table>
 									</div>
 									<p>
-										This means the model is much better than the original calculator at finding high-risk cases, but it does not beat the always-low baseline on raw accuracy. That tradeoff is intentional:
-										this is an educational screening demo, so the threshold is tuned to miss fewer high-risk profiles rather than to maximize overall accuracy.
-									</p>
-									<hr>
-									<h2>Diabetes Status Calculator</h2>
+									Let's put some numbers to this. Of the 7,995 people in the test group who reported prediabetes or diabetes, we identified 6,332.
+									That's where the 79.2% sensitivity comes from. Now turn the question around. Of the 19,158 people we classified as positive, how many actually reported either condition?
+									The same 6,332 people, or 33.1%. That's our precision.
+</p>
 								<p>
-									Below, I created a form for you to input data and run it through the exported model artifact. The browser calculator uses the same feature order,
-									scaling parameters, neural network weights, calibration step, and threshold produced by the training script.
-								</p>
+									Our accuracy dropped from the baseline of 84.2% to 71.4%, but we went from identifying none of those 7,995 people to identifying 6,332 of them.
+									Keep in mind that a false positive here means we predicted 1 for someone whose survey response was coded 0. We don't have a blood test to settle the matter.
+</p>
+									<hr>
+							<h2>Diabetes Survey Calculator</h2>
+							<p>
+								Now it's your turn! Try making up a respondent, submit your answers and see which group the model predicts.
+								Then change one answer while keeping the other 20 the same. How much did the score change? Did it move enough to cross the cutoff?
+</p>
+							<p>
+								The score estimates the probability of a survey response of \(y=1\) for a profile like the one you entered.
+								A score of 20%, for example, clears our 15.9% cutoff even though it's well below 50%.
+								The calculator uses the same scaling, weights, biases, calibration and cutoff I used for the test results above.
+</p>
+							<blockquote>
+								<strong>Disclaimer.</strong> This is an educational exercise. It cannot diagnose diabetes or tell you your chances of developing type 2 diabetes.
+								Please consult a medical professional with any questions about your health. The calculation runs in your browser. I don't collect or save your answers.
+							</blockquote>
 
-								<form id="diabetesCalculator">
+								<form id="diabetesCalculator" autocomplete="off">
 
 								<p>1. What is your sex?</p>
 								<input type="radio" id="male" name="sex"> <label for="male">Male</label>
 								<input type="radio" name="sex" id="fem"> <label for="fem">Female</label>
 
 
-								<p>2. Do you have difficulty walking or climbing stairs?</p>
+								<p>2. Do you have serious difficulty walking or climbing stairs?</p>
 								<input type="radio" name="walk" value="" id="walkY"><label for="walkY"> Yes</label>
 								<input type="radio" name="walk" id="z"> <label for="z">No</label>
 
@@ -486,86 +544,86 @@ while(!converge){
 								<input type="radio" name="cov" value="" id="covY"><label for="covY">Yes</label>
 								<input type="radio" name="cov" id="a"> <label for="a">No</label>
 
-								<p>4. Is there a time in the past 12 months when you needed	to see a doctor but could not because of cost?</p>
+								<p>4. Was there a time in the past 12 months when you needed to see a doctor but could not because of cost?</p>
 								<input type="radio" name="cost" value="" id="costY"> <label for="costY"> Yes</label>
 								<input type="radio" name="cost" id="b"> <label for="b">No</label>
 
-								<p>5. Do you have hypertension (high blood pressure)?		 </p>
+								<p>5. Have you ever been told you have high blood pressure, excluding pregnancy-only or borderline high blood pressure?</p>
 								<input type="radio" name="hyp" value="" id="hypY"> <label for="hypY">Yes</label>
 								<input type="radio" name="hyp" id="c"> <label for="c">No</label>
 
-								<p>6. Do you have high cholesterol?		 </p>
+								<p>6. Has a health professional ever told you your cholesterol was high?</p>
 								<input type="radio" name="Hchol" value="" id="HcholY"> <label for="HcholY">Yes</label>
-								<input type="radio" name="Hchol"id="d"> <label for="d">No</label>
+								<input type="radio" name="Hchol" id="d"> <label for="d">No</label>
 
-								<p>7. Have you had your cholesterol checked in the last 5 years?		 </p>
+								<p>7. Have you had your cholesterol checked in the last 5 years?</p>
 								<input type="radio" name="Cchol" value="" id="CcholY"> <label for="CcholY">Yes</label>
-								<input type="radio" name="Cchol"id="e"> <label for="e">No</label>
+								<input type="radio" name="Cchol" id="e"> <label for="e">No</label>
 
-									<p>8. Have you smoked at least 100 cigarettes in your life? [Note: 5 packs = 100 cigarettes]		 </p>
+									<p>8. Have you smoked at least 100 cigarettes in your life? [Note: 5 packs = 100 cigarettes]</p>
 								<input type="radio" name="smoke" value="" id="smokeY"> <label for="smokeY">Yes</label>
-								<input type="radio" name="smoke"id="f"> <label for="f">No</label>
+								<input type="radio" name="smoke" id="f"> <label for="f">No</label>
 
-								<p>9. Have you ever had a stroke?		 </p>
+								<p>9. Have you ever had a stroke?</p>
 								<input type="radio" name="stroke" value="" id="strokeY"> <label for="strokeY">Yes</label>
-								<input type="radio" name="stroke"id="g"> <label for="g">No</label>
+								<input type="radio" name="stroke" id="g"> <label for="g">No</label>
 
-									<p>10. Have you had coronary heart disease (CHD) or myocardial infarction (MI)?		 </p>
+									<p>10. Have you had coronary heart disease (CHD) or myocardial infarction (MI)?</p>
 								<input type="radio" name="heart" value="" id="heartY"> <label for="heartY">Yes</label>
-								<input type="radio" name="heart"id="h"> <label for="h">No</label>
+								<input type="radio" name="heart" id="h"> <label for="h">No</label>
 
-								<p>11. Have you been physically active in the past 30 days?	 </p>
+								<p>11. In the past month, did you exercise or participate in physical activities outside of your regular job duties?</p>
 								<input type="radio" name="physAt" value="" id="physAtY"> <label for="physAtY">Yes</label>
-								<input type="radio" name="physAt"id="i"> <label for="i">No</label>
+								<input type="radio" name="physAt" id="i"> <label for="i">No</label>
 
-								<p>12. Do you consume at least 1 fruit a day?		 </p>
+								<p>12. Do you eat fruit or drink 100% fruit juice at least once a day?</p>
 								<input type="radio" name="fru" value="" id="fruY"> <label for="fruY">Yes</label>
-								<input type="radio" name="fru"id="k"> <label for="k">No</label>
+								<input type="radio" name="fru" id="k"> <label for="k">No</label>
 
-								<p>13. Do you consume at least 1 vegetable a day?		 </p>
+								<p>13. Do you eat vegetables at least once a day?</p>
 								<input type="radio" name="veg" value="" id="vegY"> <label for="vegY">Yes</label>
-								<input type="radio" name="veg"id="l"> <label for="l">No</label>
+								<input type="radio" name="veg" id="l"> <label for="l">No</label>
 
-								<p>14. Do you consume heavy amounts of alcohol? For men this means having more than 14 drinks per week. For women, this means having more than 7 drinks per week.</p>
+								<p>14. On average over the past 30 days, did you have more than 14 alcoholic drinks per week if male, or more than 7 if female?</p>
 								<input type="radio" name="alc" value="" id="alcY"> <label for="alcY">Yes</label>
-								<input type="radio" name="alc"id="q"><label for="q">No</label>
+								<input type="radio" name="alc" id="q"><label for="q">No</label>
 
 								<div class="slidecontainer">
-									<p>15. What is your BMI?</p>
+									<p><label for="bmi">15. What is your BMI?</label></p>
 										<input type="range" min="12" max="98" value="27" class="slider" id="bmi">
 										<div class="calculator-value">Value: <span id="bmiV"></span></div>
 
-										<p>16. What is your Income?</p>
+										<p><label for="income">16. What is your annual household income from all sources?</label></p>
 											<ul>
 												<li>1 = less than $10,000</li>
-												<li>2 = between $10,000 and $15,000</li>
-											<li>3 = between $15,000 and $20,000</li>
-											<li>4 = between $20,000 and $25,000</li>
-											<li>5 = between $25,000 and $35,000</li>
-											<li>6 = between $35,000 and $50,000</li>
-												<li>7 = between $50,000 and $75,000</li>
-												<li>8 = more than $75,000</li>
+												<li>2 = $10,000 to less than $15,000</li>
+											<li>3 = $15,000 to less than $20,000</li>
+											<li>4 = $20,000 to less than $25,000</li>
+											<li>5 = $25,000 to less than $35,000</li>
+											<li>6 = $35,000 to less than $50,000</li>
+												<li>7 = $50,000 to less than $75,000</li>
+												<li>8 = $75,000 or more</li>
 											</ul>
 											<input type="range" min="1" max="8" value="4" class="slider" id="income">
 										<div class="calculator-value">Value: <span id="incomeV"></span></div>
 
-										 <p>17. What is your highest level of Education?</p>
+										 <p><label for="edu">17. What is your highest level of Education?</label></p>
 											<ul>
-												<li>1 = None</li>
+												<li>1 = Never attended school or attended kindergarten only</li>
 												<li>2 = Elementary</li>
 											<li>3 = Some High School</li>
-											<li>4 = High School Graduate</li>
+											<li>4 = High School Graduate or GED</li>
 												<li>5 = Some College or Technical School</li>
 												<li>6 = College Graduate</li>
 											</ul>
 											<input type="range" min="1" max="6" value="4" class="slider" id="edu">
 										<div class="calculator-value">Value: <span id="eduV"></span></div>
 
-									<p>18. How many days in the past month have you experienced physical illness and/or injury?</p>
+									<p><label for="phys_ill">18. During the past 30 days, on how many days was your physical health poor due to illness or injury?</label></p>
 									<input type="range" min="0" max="30" value="0" class="slider" id="phys_ill">
 										<div class="calculator-value">Value: <span id="phys_illV"></span></div>
 
-										 <p>19. What is your personal ranking of your General Health?</p>
+										 <p><label for="gen_health">19. What is your personal ranking of your General Health?</label></p>
 											<ul>
 												<li>1 = Excellent</li>
 												<li>2 = Very Good</li>
@@ -576,16 +634,16 @@ while(!converge){
 											<input type="range" min="1" max="5" value="3" class="slider" id="gen_health">
 										<div class="calculator-value">Value: <span id="gen_healthV"></span></div>
 
-									<p>20. How many days in the past month have you experienced feelings of stress, depression, and problems with emotions? </p>
+									<p><label for="men_health">20. During the past 30 days, on how many days was your mental health poor, including stress, depression or emotional problems?</label></p>
 									<input type="range" min="0" max="30" value="0" class="slider" id="men_health">
 										<div class="calculator-value">Value: <span id="men_healthV"></span></div>
 
-										<p>21. What is your age? </p>
+										<p><label for="age">21. What is your age?</label></p>
 										<input type="range" min="18" max="100" value="45" class="slider" id="age">
 										<div class="calculator-value">Value: <span id="ageV"></span></div>
 								</div>
 
-									<button type="submit">Submit</button>
+									<button type="submit" disabled>Submit</button>
 
 
 							</form>
@@ -593,31 +651,21 @@ while(!converge){
 
 								<div id="output" class="calculator-output" aria-live="polite"></div>
 
-							<script src="Diabetes%20NN/diabetes-calculator.js" defer></script>
-
-								<blockquote>
-										<strong>Disclaimer. </strong>This calculator is an educational screening demo, not a diagnosis, medical device, or substitute for clinical care.
-										Please consult a medical professional for credible and trustworthy guidance. I do not collect, track, nor save any data entered in this form.
-								</blockquote>
-
-
-
-
-
-
+							<script src="Diabetes%20NN/diabetes-calculator.js?v=2" defer></script>
 							<hr>
 							<h2>References and Notes</h2>
 							<ol>
-								<li><a href="https://www.niddk.nih.gov/health-information/health-statistics/diabetes-statistics" target="_blank">NIH Diabetes Facts and Statistics</a></li>
-								<li><a href="https://www.cdc.gov/diabetes/managing/problems.html#:~:text=Even%20though%20diabetes%20can%20lead,%2C%20hearing%2C%20and%20mental%20health" target="_blank">CDC Diabetes Information</a></li>
-								<li><a href="https://pubmed.ncbi.nlm.nih.gov/9215725/" target="_blank">Neocortical neuron number in humans: effect of sex and age</a></li>
-								<li>Prerequisite mathematical knowledge:
+								<li id="note1">CDC, 2019 estimates for <a href="https://archive.cdc.gov/www_cdc_gov/diabetes/library/reports/reportcard/national-state-diabetes-trends.html">diabetes</a> and <a href="https://archive.cdc.gov/www_cdc_gov/diabetes/library/reports/reportcard/prediabetes.html">prediabetes</a>.</li>
+								<li id="note2">CDC, <a href="https://www.cdc.gov/diabetes/about/index.html">Diabetes Basics</a> and <a href="https://www.cdc.gov/diabetes-prevention/about-prediabetes-type-2/">About Prediabetes and Type 2 Diabetes</a>.</li>
+								<li id="note3"><a href="https://pubmed.ncbi.nlm.nih.gov/19226510/">Azevedo et al. (2009)</a>, on the number of neurons in the human brain.</li>
+								<li id="note4">Prerequisite mathematical knowledge
 									<ol>
-										<li><a href="https://www.khanacademy.org/math/multivariable-calculus/multivariable-derivatives/partial-derivatives/v/partial-derivatives-introduction" target="_blank">Calculus - Partial Derivatives</a></li>
-										<li><a href="https://www.khanacademy.org/math/linear-algebra" target="_blank">Linear Algebra - Operations</a></li>
+										<li><a href="https://www.khanacademy.org/math/multivariable-calculus/multivariable-derivatives/partial-derivatives/v/partial-derivatives-introduction">Calculus &mdash; Partial Derivatives</a></li>
+										<li><a href="https://www.khanacademy.org/math/linear-algebra">Linear Algebra &mdash; Operations</a></li>
 									</ol>
 								</li>
-								<li>The older hand-coded \(W_1\) matrix image is retained as a historical artifact from the educational implementation. It should not be treated as feature importance for the current calibrated calculator.</li>
+								<li id="note5">For more on the math and the implementation, see <a href="https://d2l.ai/chapter_multilayer-perceptrons/backprop.html">Backpropagation in <i>Dive into Deep Learning</i></a> and <a href="https://scikit-learn.org/stable/modules/neural_networks_supervised.html">scikit-learn's neural network documentation</a>.</li>
+								<li>The calculator questions are adapted from the <a href="https://www.cdc.gov/brfss/questionnaires/pdf-ques/2015-brfss-questionnaire-12-29-14.pdf">2015 BRFSS questionnaire</a>. Here are the <a href="Diabetes%20NN/diabetes_ann_model.json">saved model</a> and <a href="Diabetes%20NN/diabetes_ann_metrics.json">evaluation results</a>.</li>
 							</ol>
 						</div>
 					</div>

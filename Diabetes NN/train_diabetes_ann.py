@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train and export the diabetes-risk ANN used by neuralnetwork.html.
+"""Train and export the diabetes survey response classifier used by neuralnetwork.html.
 
 The exported JSON is intentionally framework-free so the static GitHub Pages
 calculator can run the exact same preprocessing and network math in the browser.
@@ -58,7 +58,7 @@ FEATURE_COLUMNS = [
 
 
 def make_binary_target(values: pd.Series | np.ndarray) -> np.ndarray:
-    """Return 1 for prediabetes/diabetes and 0 for no diabetes."""
+    """Return 1 for reported prediabetes or diabetes, 0 otherwise (including pregnancy-only diabetes)."""
     return (np.asarray(values, dtype=float) > 0).astype(int)
 
 
@@ -277,12 +277,12 @@ def build_artifact(
     slope, intercept = calibration
     return {
         "version": 1,
-        "model_name": "CDC BRFSS binary diabetes-risk ANN",
+        "model_name": "CDC BRFSS self-reported prediabetes or diabetes classifier",
         "created_by": "Diabetes NN/train_diabetes_ann.py",
         "random_state": RANDOM_STATE,
         "target": "Diabetes_012 > 0",
-        "positive_class": "high risk",
-        "negative_class": "low risk",
+        "positive_class": "reported prediabetes or diabetes",
+        "negative_class": "neither condition reported or diabetes reported only during pregnancy",
         "feature_columns": FEATURE_COLUMNS,
         "age_mapping": [
             {"category": 1, "range": "18-24"},
@@ -389,6 +389,7 @@ def train_and_export(
             "calibration": int(len(y_calib)),
             "test": int(len(y_test)),
         },
+        # Preserve the original JSON keys. These rates describe survey positives.
         "class_balance": {
             "overall_high_risk_rate": round_float(float(np.mean(y))),
             "train_high_risk_rate": round_float(float(np.mean(y_train))),

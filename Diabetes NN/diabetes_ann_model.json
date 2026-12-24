@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "model_name": "CDC BRFSS binary diabetes-risk ANN",
+  "model_name": "CDC BRFSS self-reported prediabetes or diabetes classifier",
   "created_by": "Diabetes NN/train_diabetes_ann.py",
   "random_state": 42,
   "target": "Diabetes_012 > 0",
-  "positive_class": "high risk",
-  "negative_class": "low risk",
+  "positive_class": "reported prediabetes or diabetes",
+  "negative_class": "neither condition reported or diabetes reported only during pregnancy",
   "feature_columns": [
     "HighBP",
     "HighChol",
